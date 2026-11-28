@@ -6,6 +6,71 @@ const ONBOARDING_DRAFT_KEY = 'the_other_choice_onboarding_draft_v2';
 const ARCHIVE_STORAGE_KEY = 'the_other_choice_archive_v1';
 
 /**
+ * Defensively validates and normalizes a stored simulation object.
+ * Applies safe fallbacks for missing properties without modifying the original.
+ */
+export function normalizeSimulation(raw: any): SimulationResult | null {
+  if (!raw || typeof raw !== 'object') return null;
+
+  // Validate core required entities
+  if (
+    !raw.id ||
+    !raw.user ||
+    !raw.realityA ||
+    !raw.realityB ||
+    !Array.isArray(raw.realityA.events) ||
+    !Array.isArray(raw.realityB.events)
+  ) {
+    return null;
+  }
+
+  const name = raw.user.displayName?.trim() || 'Traveler';
+
+  // Defensive branches normalization
+  let branches = raw.branches;
+  if (!branches || typeof branches !== 'object' || Object.keys(branches).length === 0) {
+    const rootBranch = createRootBranch(raw.realityB, raw.user);
+    branches = {
+      [rootBranch.id]: rootBranch,
+    };
+  }
+
+  // Defensive activeBranchId normalization
+  let activeBranchId = raw.activeBranchId;
+  if (!activeBranchId || !branches[activeBranchId]) {
+    activeBranchId = Object.keys(branches)[0] || 'root-b';
+  }
+
+  // Defensive title
+  const title = raw.title?.trim() || `The Two Lives of ${name}`;
+
+  // Defensive reflections array
+  const reflections = Array.isArray(raw.reflections)
+    ? raw.reflections.filter((r: any) => r && typeof r.content === 'string')
+    : [];
+
+  // Defensive dates & versions
+  const createdAt = raw.createdAt || new Date().toISOString();
+  const updatedAt = raw.updatedAt || createdAt;
+  const version = raw.version || '3.0.0';
+  const premise = raw.premise || `At age ${raw.user.currentAge || 25}, two diverging paths shaped your work, relationships, and sense of purpose.`;
+  const disclaimer = raw.disclaimer || 'This story is an imaginative personal thought experiment. It is not an algorithmic prediction of real life.';
+
+  return {
+    ...raw,
+    title,
+    branches,
+    activeBranchId,
+    reflections,
+    createdAt,
+    updatedAt,
+    version,
+    premise,
+    disclaimer,
+  };
+}
+
+/**
  * Saves a simulation result safely to localStorage and updates the archive
  */
 export function saveSimulation(simulation: SimulationResult): void {
@@ -27,50 +92,39 @@ export function saveSimulation(simulation: SimulationResult): void {
 
 /**
  * Loads the active simulation from localStorage, with defensive validation
+ * and automatic migration from legacy v1 storage keys.
  */
 export function loadSimulation(): SimulationResult | null {
   try {
-    const raw = localStorage.getItem(SIMULATION_STORAGE_KEY);
+    let raw = localStorage.getItem(SIMULATION_STORAGE_KEY);
+
+    // Backward compatibility: check legacy v1 keys if v2 is empty
+    if (!raw) {
+      const legacyKeys = [
+        'the_other_choice_active_simulation_v1',
+        'the_other_choice_simulation',
+      ];
+      for (const k of legacyKeys) {
+        const legacyVal = localStorage.getItem(k);
+        if (legacyVal) {
+          try {
+            const parsedLegacy = JSON.parse(legacyVal);
+            const normalized = normalizeSimulation(parsedLegacy);
+            if (normalized) {
+              localStorage.setItem(SIMULATION_STORAGE_KEY, JSON.stringify(normalized));
+              localStorage.removeItem(k); // Clean up legacy key
+              return normalized;
+            }
+          } catch {
+            // continue
+          }
+        }
+      }
+    }
+
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    
-    // Defensive validation of essential shape
-    if (
-      parsed &&
-      parsed.id &&
-      parsed.user &&
-      parsed.realityA &&
-      parsed.realityB &&
-      Array.isArray(parsed.realityA.events) &&
-      Array.isArray(parsed.realityB.events)
-    ) {
-      // Defensive migration: ensure branches and activeBranchId exist
-      if (!parsed.branches || typeof parsed.branches !== 'object' || Object.keys(parsed.branches).length === 0) {
-        const rootBranch = createRootBranch(parsed.realityB, parsed.user);
-        parsed.branches = {
-          [rootBranch.id]: rootBranch,
-        };
-        parsed.activeBranchId = rootBranch.id;
-      }
-
-      // Ensure activeBranchId is valid
-      if (!parsed.activeBranchId || !parsed.branches[parsed.activeBranchId]) {
-        const firstBranchKey = Object.keys(parsed.branches)[0] || 'root-b';
-        parsed.activeBranchId = firstBranchKey;
-      }
-
-      if (!parsed.title) {
-        parsed.title = `The Two Lives of ${parsed.user.displayName}`;
-      }
-
-      // Defensive migration: ensure reflections array exists
-      if (!Array.isArray(parsed.reflections)) {
-        parsed.reflections = [];
-      }
-
-      return parsed as SimulationResult;
-    }
-    return null;
+    return normalizeSimulation(parsed);
   } catch (error) {
     console.warn('Unable to parse stored simulation:', error);
     return null;
@@ -78,18 +132,34 @@ export function loadSimulation(): SimulationResult | null {
 }
 
 /**
- * Loads all saved simulations from the archive
+ * Loads all saved simulations from the archive, with backward-compatibility
+ * migration and normalization.
  */
 export function loadArchive(): SimulationResult[] {
   try {
-    const raw = localStorage.getItem(ARCHIVE_STORAGE_KEY);
+    let raw = localStorage.getItem(ARCHIVE_STORAGE_KEY);
+
+    // Backward compatibility: check legacy archive key if empty
+    if (!raw) {
+      const legacyRaw = localStorage.getItem('the_other_choice_archive');
+      if (legacyRaw) {
+        raw = legacyRaw;
+        try {
+          localStorage.setItem(ARCHIVE_STORAGE_KEY, legacyRaw);
+          localStorage.removeItem('the_other_choice_archive');
+        } catch {
+          // ignore
+        }
+      }
+    }
+
     let list: SimulationResult[] = [];
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        list = parsed.filter(
-          (item) => item && item.id && item.user && item.realityA && item.realityB
-        );
+        list = parsed
+          .map((item) => normalizeSimulation(item))
+          .filter((item): item is SimulationResult => item !== null);
       }
     }
 
@@ -233,6 +303,8 @@ export function openSimulationFromArchive(id: string): SimulationResult | null {
 export function clearSimulation(): void {
   try {
     localStorage.removeItem(SIMULATION_STORAGE_KEY);
+    localStorage.removeItem('the_other_choice_active_simulation_v1');
+    localStorage.removeItem('the_other_choice_simulation');
   } catch (error) {
     console.warn('Unable to remove simulation from localStorage:', error);
   }

@@ -69,37 +69,37 @@ export const SecondChoiceModal: React.FC<SecondChoiceModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Subtle Warm Amber Top Accent Line */}
-        <div className="h-1 w-full bg-gradient-to-r from-[#F4B978] via-[#EAA75D] to-[#F4B978]" />
+        <div className="h-1 w-full bg-gradient-to-r from-[#D9A66F] via-[#EAA75D] to-[#D9A66F]" />
 
         {/* Header */}
         <div className="p-6 sm:p-8 pb-5 border-b border-white/10 flex items-start justify-between gap-4 shrink-0 bg-[#0c0d16]">
           <div>
             <div className="flex items-center gap-2 mb-2 text-xs font-mono">
-              <span className="px-2 py-0.5 rounded bg-[#F4B978]/15 border border-[#F4B978]/30 text-[#F4B978] font-bold tracking-wider uppercase flex items-center gap-1.5">
+              <span className="px-2 py-0.5 rounded bg-[#D9A66F]/15 border border-[#D9A66F]/30 text-[#D9A66F] font-bold tracking-wider uppercase flex items-center gap-1.5">
                 <GitFork className="w-3.5 h-3.5" />
-                The Second Choice
+                Crossroads Decision
               </span>
               <span className="text-[#606075]">•</span>
-              <span className="text-[#F5F3FF] font-medium">Milestone: Age {decisionPoint.age}</span>
+              <span className="text-[#F3F0E9] font-medium">Age {decisionPoint.age}</span>
             </div>
 
             <h3
               id="second-choice-modal-title"
-              className="font-heading text-xl sm:text-2xl font-bold text-[#F5F3FF] tracking-tight"
+              className="font-heading text-xl sm:text-2xl font-bold text-[#F3F0E9] tracking-tight"
             >
-              Fork Alternate Timeline
+              Choose What Happens Next
             </h3>
 
-            <p className="text-xs font-mono text-[#9292A5] mt-1.5 leading-relaxed">
-              Branching from "{event.title}". All prior history before age {decisionPoint.age} will be preserved, and a newly diverged reality will branch forward.
+            <p className="text-xs font-mono text-[#AAA9A3] mt-1.5 leading-relaxed">
+              Branching forward from "{event.title}". All life experience prior to age {decisionPoint.age} remains part of your story, and a new life path will unfold.
             </p>
           </div>
 
           <button
             onClick={onClose}
             disabled={isGenerating}
-            className="p-2 rounded-lg bg-white/5 text-[#9292A5] hover:text-[#F5F3FF] hover:bg-white/10 transition-colors focus:outline-none focus:ring-1 focus:ring-white/20 disabled:opacity-40 cursor-pointer"
-            aria-label="Close second choice dialog"
+            className="p-2 rounded-lg bg-white/5 text-[#AAA9A3] hover:text-[#F3F0E9] hover:bg-white/10 transition-colors focus:outline-none focus:ring-1 focus:ring-white/20 disabled:opacity-40 cursor-pointer"
+            aria-label="Close decision dialog"
           >
             <X className="w-5 h-5" />
           </button>
@@ -109,23 +109,23 @@ export const SecondChoiceModal: React.FC<SecondChoiceModalProps> = ({
         <div className="p-6 sm:p-8 space-y-6 flex-1 overflow-y-auto">
           {/* Situation Context Box */}
           <div className="p-4 sm:p-5 rounded-xl bg-[#0c0d16] border border-white/5 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-mono text-[#F4B978] font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-xs font-mono text-[#D9A66F] font-semibold uppercase tracking-wider">
               <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>The Crucible at Age {decisionPoint.age}</span>
+              <span>The Turning Point at Age {decisionPoint.age}</span>
             </div>
-            <p className="text-sm text-[#F5F3FF] leading-relaxed">
+            <p className="text-sm text-[#F3F0E9] leading-relaxed">
               {decisionPoint.situationContext}
             </p>
-            <div className="pt-2 text-xs font-mono text-[#A78BFA] font-medium">
+            <div className="pt-2 text-xs font-mono text-[#86BBD8] font-medium">
               &gt; {decisionPoint.promptQuestion}
             </div>
           </div>
 
           {/* The 3 Branching Options */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between text-xs font-mono uppercase tracking-wider text-[#9292A5]">
-              <span>Select Your Decision Path:</span>
-              <span className="text-[#606075]">3 Mutually Exclusive Universes</span>
+            <div className="flex items-center justify-between text-xs font-mono uppercase tracking-wider text-[#AAA9A3]">
+              <span>Select Your Path:</span>
+              <span className="text-[#606075]">3 Distinct Paths</span>
             </div>
 
             <div className="grid grid-cols-1 gap-3.5">
@@ -145,10 +145,10 @@ export const SecondChoiceModal: React.FC<SecondChoiceModalProps> = ({
                         if (!isGenerating) setSelectedDecisionId(option.id);
                       }
                     }}
-                    className={`p-5 rounded-xl border text-left transition-all duration-200 cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#F4B978] ${
+                    className={`p-5 rounded-xl border text-left transition-all duration-200 cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#D9A66F] ${
                       isSelected
-                        ? 'border-[#F4B978] bg-[#1c1813] ring-1 ring-[#F4B978]/50 shadow-[0_0_25px_rgba(244,185,120,0.12)]'
-                        : 'border-white/10 bg-[#0c0d16] hover:border-[#F4B978]/40 hover:bg-[#121320]'
+                        ? 'border-[#D9A66F] bg-[#1c1813] ring-1 ring-[#D9A66F]/50 shadow-[0_0_25px_rgba(217,166,111,0.12)]'
+                        : 'border-white/10 bg-[#0c0d16] hover:border-[#D9A66F]/40 hover:bg-[#121320]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3 mb-2">
@@ -156,15 +156,15 @@ export const SecondChoiceModal: React.FC<SecondChoiceModalProps> = ({
                         <span
                           className={`w-6 h-6 rounded-md font-mono text-xs font-bold flex items-center justify-center transition-colors ${
                             isSelected
-                              ? 'bg-[#F4B978] text-[#080910]'
-                              : 'bg-white/10 text-[#9292A5]'
+                              ? 'bg-[#D9A66F] text-[#0D0E12]'
+                              : 'bg-white/10 text-[#AAA9A3]'
                           }`}
                         >
                           {optionLetter}
                         </span>
                         <h4
                           className={`font-heading text-base font-bold transition-colors ${
-                            isSelected ? 'text-[#F4B978]' : 'text-[#F5F3FF]'
+                            isSelected ? 'text-[#D9A66F]' : 'text-[#F3F0E9]'
                           }`}
                         >
                           {option.title}
@@ -183,12 +183,12 @@ export const SecondChoiceModal: React.FC<SecondChoiceModalProps> = ({
                     {/* Consequences & Projected Shifts */}
                     <div className="pt-3 border-t border-white/5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
                       <div>
-                        <span className="text-[#9292A5] block mb-0.5">Direct Consequence:</span>
-                        <span className="text-[#F5F3FF] leading-snug">{option.consequences}</span>
+                        <span className="text-[#AAA9A3] block mb-0.5">Immediate Consequence:</span>
+                        <span className="text-[#F3F0E9] leading-snug">{option.consequences}</span>
                       </div>
                       <div>
-                        <span className="text-[#9292A5] block mb-0.5">Projected Shift:</span>
-                        <span className="text-[#A78BFA] leading-snug">{option.projectedShift}</span>
+                        <span className="text-[#AAA9A3] block mb-0.5">Life Shift:</span>
+                        <span className="text-[#86BBD8] leading-snug">{option.projectedShift}</span>
                       </div>
                     </div>
                   </div>
@@ -200,14 +200,14 @@ export const SecondChoiceModal: React.FC<SecondChoiceModalProps> = ({
 
         {/* Footer Actions */}
         <div className="p-6 sm:p-8 pt-4 pb-5 border-t border-white/10 bg-[#0c0d16] flex flex-col sm:flex-row items-center justify-between gap-4 shrink-0">
-          <div className="text-xs font-mono text-[#9292A5]">
+          <div className="text-xs font-mono text-[#AAA9A3]">
             {selectedDecision ? (
-              <span className="flex items-center gap-1.5 text-[#F5F3FF]">
-                <CheckCircle2 className="w-4 h-4 text-[#F4B978]" />
-                Selected: <strong className="text-[#F4B978]">{selectedDecision.title}</strong>
+              <span className="flex items-center gap-1.5 text-[#F3F0E9]">
+                <CheckCircle2 className="w-4 h-4 text-[#D9A66F]" />
+                Selected: <strong className="text-[#D9A66F]">{selectedDecision.title}</strong>
               </span>
             ) : (
-              <span>Select one of the 3 decisions to branch the timeline.</span>
+              <span>Select one of the 3 decisions to branch your story.</span>
             )}
           </div>
 
@@ -215,7 +215,7 @@ export const SecondChoiceModal: React.FC<SecondChoiceModalProps> = ({
             <button
               onClick={onClose}
               disabled={isGenerating}
-              className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs font-mono uppercase tracking-wider text-[#9292A5] hover:text-[#F5F3FF] bg-white/5 hover:bg-white/10 transition-colors disabled:opacity-40 cursor-pointer"
+              className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs font-mono uppercase tracking-wider text-[#AAA9A3] hover:text-[#F3F0E9] bg-white/5 hover:bg-white/10 transition-colors disabled:opacity-40 cursor-pointer"
             >
               Cancel
             </button>
@@ -223,16 +223,16 @@ export const SecondChoiceModal: React.FC<SecondChoiceModalProps> = ({
             <button
               onClick={handleCreateBranch}
               disabled={!selectedDecision || isGenerating}
-              className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider text-[#080910] bg-[#F4B978] hover:bg-[#ffc88b] active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(244,185,120,0.3)] cursor-pointer"
+              className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider text-[#0D0E12] bg-[#D9A66F] hover:bg-[#E5B582] active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(217,166,111,0.3)] cursor-pointer"
             >
               {isGenerating ? (
                 <>
-                  <div className="w-3.5 h-3.5 border-2 border-[#080910] border-t-transparent rounded-full animate-spin" />
-                  <span>Synthesizing Branch...</span>
+                  <div className="w-3.5 h-3.5 border-2 border-[#0D0E12] border-t-transparent rounded-full animate-spin" />
+                  <span>Branching Story...</span>
                 </>
               ) : (
                 <>
-                  <span>Confirm & Branch Reality</span>
+                  <span>Explore this choice</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </>
               )}

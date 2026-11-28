@@ -11,7 +11,8 @@ import {
   BranchDecisionPoint, 
   LifeEvent, 
   OnboardingData, 
-  LifeTimeline 
+  LifeTimeline,
+  BranchComparisonData
 } from './types';
 
 /**
@@ -23,10 +24,10 @@ export function createRootBranch(realityB: LifeTimeline, user: OnboardingData): 
 
   return {
     id: 'root-b',
-    name: 'Reality B // Initial Alternate Path',
-    shortLabel: 'Reality B',
+    name: 'Your alternate path',
+    shortLabel: 'Alternate Path',
     theme: realityB.theme,
-    colorAccent: '#F4B978',
+    colorAccent: '#D9A66F',
     parentBranchId: null,
     parentEventId: null,
     branchCreationAge: user.currentAge,
@@ -39,13 +40,14 @@ export function createRootBranch(realityB: LifeTimeline, user: OnboardingData): 
 
 /**
  * Attaches contextual second-choice decision points to pivotal events in a timeline.
+ * Supports successive nested branching (Root B -> B.1 -> B.1.1).
  */
 export function attachDecisionPointsToEvents(events: LifeEvent[], user: OnboardingData): LifeEvent[] {
   return events.map((event, index) => {
-    // We attach decision points to milestone 2 (Age + 5, e.g. age 25 for a 20yo)
-    // or milestone 3 (Age + 9) if they don't already have one
-    const isPivotalEvent = index === 2 || index === 3;
-    if (isPivotalEvent && !event.branchDecisionPoint) {
+    // Pivotal milestones: milestone 2 (e.g. index 2), milestone 3 (index 3), or milestone 4 (index 4)
+    // Only attach if event does not already have a decision point and is not itself the divergence point
+    const isPivotalEvent = (index === 2 || index === 3 || index === 4);
+    if (isPivotalEvent && !event.branchDecisionPoint && !event.divergenceContext) {
       const decisionPoint = generateDecisionPointForEvent(event, user);
       return {
         ...event,
@@ -313,6 +315,7 @@ function getBranchColorAccent(depth: number): string {
 
 /**
  * Generates coherent fictional continuation events following the branch decision.
+ * Synchronizes ages directly from the parent branch to preserve the user's chosen horizon.
  */
 function generateBranchContinuationEvents(params: {
   user: OnboardingData;
@@ -321,82 +324,197 @@ function generateBranchContinuationEvents(params: {
   decision: BranchDecision;
   newBranchId: string;
 }): LifeEvent[] {
-  const { user, branchAge, decision, newBranchId } = params;
+  const { user, parentBranch, branchAge, decision, newBranchId } = params;
   const name = user.displayName.trim() || 'Traveler';
 
-  // Future milestone ages strictly > branchAge
-  const baseAges = [
-    user.currentAge + 2,
-    user.currentAge + 5,
-    user.currentAge + 9,
-    user.currentAge + 15,
-    user.currentAge + 22,
-  ];
+  // Synchronize milestone ages strictly from parent branch events that occur after branchAge
+  const parentFutureEvents = parentBranch.events.filter((e) => e.age > branchAge);
+  let futureAges = parentFutureEvents.map((e) => e.age);
+  if (futureAges.length === 0) {
+    futureAges = [branchAge + 3, branchAge + 7];
+  }
 
-  const futureAges = baseAges.filter((a) => a > branchAge);
   const continuationEvents: LifeEvent[] = [];
 
-  const decisionLower = (decision.title + ' ' + decision.description).toLowerCase();
-  const isRebuilding = decisionLower.includes('rebuild') || decisionLower.includes('sovereign') || decisionLower.includes('independent');
-  const isJobOrCorporate = decisionLower.includes('job') || decisionLower.includes('structured') || decisionLower.includes('patron');
+  const decisionLower = (decision.title + ' ' + decision.description + ' ' + (decision.projectedShift || '')).toLowerCase();
+  const isRebuilding = decisionLower.includes('rebuild') || decisionLower.includes('sovereign') || decisionLower.includes('startup') || decisionLower.includes('venture') || decisionLower.includes('founder');
+  const isJobOrCorporate = decisionLower.includes('job') || decisionLower.includes('structured') || decisionLower.includes('patron') || decisionLower.includes('corporate') || decisionLower.includes('institution');
+  const isAbroadOrNomadic = decisionLower.includes('abroad') || decisionLower.includes('relocat') || decisionLower.includes('nomad') || decisionLower.includes('country') || decisionLower.includes('citizenship') || decisionLower.includes('foreign');
+  const isCreative = decisionLower.includes('art') || decisionLower.includes('creative') || decisionLower.includes('studio') || decisionLower.includes('medium') || decisionLower.includes('novel') || decisionLower.includes('music');
+
+  const baseChapterIndex = parentBranch.events.filter((e) => e.age <= branchAge).length + 1;
 
   futureAges.forEach((age, index) => {
     let title = '';
     let description = '';
     let category = decision.category;
     let parallelEcho = '';
+    let whatHappened = '';
+    let whyItMattered = '';
+    let whatChanged = '';
+    let opportunities = decision.projectedShift || 'Divergent personal trajectory and new horizons.';
+    let challenges = decision.consequences || 'Navigating the unknown consequences of this choice.';
     const isMajor = index === 0 || index === futureAges.length - 1;
 
     if (isRebuilding) {
       if (index === 0) {
         title = 'The Lean Turnaround & Re-Architecture';
-        description = `At age ${age}, having committed to "${decision.title}", ${name} navigates the grueling crucible of reconstruction. Operating on minimal reserves, you strip away unneeded complexity, forge closer ties with core partners, and achieve the first cash-flow positive quarter.`;
-        parallelEcho = `In the parent timeline, your path took a different trajectory without this intense restructuring crucible.`;
+        description = `At age ${age}, having chosen "${decision.title}", ${name} navigates the grueling crucible of reconstruction. Operating on lean personal reserves and refusing liquidation, you strip away unneeded complexity, renegotiate key relationships, and achieve the first cash-flow positive milestone. The sheer friction of staying in the game instills an ironclad operational calm.`;
+        parallelEcho = `In the parent timeline, your path unfolded without this crucible of near-extinction and rebuilding.`;
+        whatHappened = `Having committed to "${decision.title}", you navigated intense operational discipline to rebuild momentum from the ground up.`;
+        whyItMattered = `Facing commercial vulnerability head-on transformed your posture from tentative experimenter to battle-tested architect.`;
+        whatChanged = `Vanity metrics were discarded for cash flow resilience, smaller trusted circles, and unshakeable self-reliance.`;
+        opportunities = 'Unbroken equity ownership, battle-tested operational grit, and a loyal core cohort.';
+        challenges = 'Severe personal stress, financial austerity, and relentless weekly problem-solving.';
         category = 'career';
       } else if (index === 1) {
         title = 'Autonomous Enterprise Matures';
-        description = `At age ${age}, the rebuilt venture achieves genuine market sovereignty. Having stared down near-extinction, ${name} has built an unshakeable operational playbook, commanding deep respect from colleagues and investors alike.`;
-        parallelEcho = `In the original Reality A, you were navigating institutional hierarchy; here, you answer only to your own standards.`;
+        description = `At age ${age}, the rebuilt venture achieves genuine market sovereignty. Having stared down near-extinction at age ${branchAge}, ${name} has built an unshakeable operational playbook. You command deep respect within the industry, refusing predatory buyouts in favor of durable independence and creative freedom.`;
+        parallelEcho = `In Reality A, you were navigating institutional hierarchy; here, you answer solely to your chosen standards.`;
+        whatHappened = `The turnaround culminated in a resilient, independent organization recognized for uncompromising quality.`;
+        whyItMattered = `It validated that endurance through the age ${branchAge} crossroads was not stubborn folly, but visionary resilience.`;
+        whatChanged = `Day-to-day survival transitioned into deliberate stewardship, sustainable team culture, and creative autonomy.`;
+        opportunities = 'True sovereign leadership, high pricing power, and complete calendar autonomy.';
+        challenges = 'Heavy governance responsibilities and constant stewardship of organizational integrity.';
         category = 'discovery';
       } else {
         title = 'The Founder-Mentor Synthesis';
-        description = `At age ${age}, looking across the decades, ${name} presides over an enduring institution born from the ashes of the age ${branchAge} setback. You now syndicate early investments into bold newcomers facing their own defining turning points.`;
-        parallelEcho = `A timeline defined by enduring resilience and absolute sovereignty.`;
+        description = `At age ${age}, looking back across the decades, ${name} presides over an enduring legacy born directly from the courageous decision at age ${branchAge}. You now syndicate patient capital and guidance into bold newcomers facing their own defining crossroads, offering the wisdom that only surviving the depths can teach.`;
+        parallelEcho = `A timeline defined by enduring resilience, complete autonomy, and generational mentorship.`;
+        whatHappened = `You transitioned from hands-on operator to revered mentor and independent elder statesman in your field.`;
+        whyItMattered = `Closing the loop on the crossroads at age ${branchAge}, you turn hard-won scar tissue into guidance for future builders.`;
+        whatChanged = `Personal ambition matured into generational legacy, philanthropic backing, and enduring peace of mind.`;
+        opportunities = 'Lasting cultural legacy, freedom from operational stress, and multi-generational impact.';
+        challenges = 'Letting go of direct control and accepting that the next generation must make their own mistakes.';
         category = 'existential';
       }
     } else if (isJobOrCorporate) {
       if (index === 0) {
         title = 'Integration into High-Scale Architecture';
-        description = `At age ${age}, having chosen "${decision.title}", ${name} settles into an established technical organization. The transition from chaotic risk to structural predictability brings restored physical health, deep technical mastery, and access to planetary-scale infrastructure.`;
+        description = `At age ${age}, having committed to "${decision.title}", ${name} settles into an established institutional organization. The transition from chaotic risk to structural predictability brings restored physical health, deep technical mastery, and access to planetary-scale infrastructure that no small operation could ever afford.`;
         parallelEcho = `In the alternate branch, you would still be wrestling with payroll and early venture volatility.`;
+        whatHappened = `You accepted institutional leverage, trading sovereign chaos for predictability, planetary scale, and deep structural resources.`;
+        whyItMattered = `Restoring physical equilibrium and financial stability allowed you to sleep soundly and build sustained technical depth.`;
+        whatChanged = `Erratic late nights were replaced by structured quarters, institutional mentorship, and predictable compounding wealth.`;
+        opportunities = 'Planetary distribution, compounding equity, high compensation, and protected weekends.';
+        challenges = 'Navigating organizational politics, slower consensus cycles, and relinquishing sole creative veto.';
         category = 'career';
       } else if (index === 1) {
         title = 'Principal Architect & Global Influence';
-        description = `At age ${age}, your rare blend of entrepreneurial hustle and corporate stability accelerates your ascent to Principal Director. You manage multi-million dollar initiatives across international offices with high compounding wealth.`;
-        parallelEcho = `A life of deep material stability and compounding influence.`;
+        description = `At age ${age}, your rare blend of entrepreneurial hustle and corporate stability accelerates your ascent to Principal Director. You lead strategic multi-million dollar initiatives across international teams, mastering organizational leverage while building significant compounding net worth.`;
+        parallelEcho = `A life of deep material stability, intellectual scale, and compounding institutional authority.`;
+        whatHappened = `Your cross-functional maturity elevated you into senior leadership directing global strategy and substantial capital.`;
+        whyItMattered = `You proved that stepping into institutional stability was not surrender, but mastering a vastly larger arena of influence.`;
+        whatChanged = `Individual problem-solving evolved into organizational design, executive alignment, and global team leadership.`;
+        opportunities = 'Executive equity packages, speaking platforms, and influence over high-stakes technological infrastructure.';
+        challenges = 'High diplomatic overhead and balancing institutional directives against personal convictions.';
         category = 'career';
       } else {
         title = 'The Distinguished Fellow\'s Hearth';
-        description = `At age ${age}, ${name} concludes a storied career of high-impact engineering leadership. With ample financial freedom and unbroken family stability, you look back with pride at the decision to prioritize sustainable longevity over perpetual burnout.`;
-        parallelEcho = `In Reality B, you traded institutional safety for volatile independence.`;
+        description = `At age ${age}, ${name} concludes a storied career of high-impact leadership. With comprehensive financial freedom and unbroken family stability, you look back with pride at the decision at age ${branchAge} to prioritize sustainable longevity over perpetual founder burnout.`;
+        parallelEcho = `In Reality B, you traded institutional safety for volatile independence. Here, you built an unshakeable fortress of stability.`;
+        whatHappened = `You retired with distinguished emeritus standing, exceptional financial security, and deep familial continuity.`;
+        whyItMattered = `A lifetime of structured discipline bore fruit in uncompromised health, profound security, and generational abundance.`;
+        whatChanged = `Professional titles gave way to contemplative leisure, writing monographs, and savoring family time without anxiety.`;
+        opportunities = 'Complete financial immunity, lifelong benefits, and time to pursue curiosity purely for joy.';
+        challenges = 'Occasional wondering what an unhedged, wild gamble might have yielded, though tempered by peaceful reality.';
+        category = 'existential';
+      }
+    } else if (isAbroadOrNomadic) {
+      if (index === 0) {
+        title = 'The Foreign Streetlights of Rebirth';
+        description = `At age ${age}, having chosen "${decision.title}", ${name} reconstructs life from zero across an ocean. Navigating language nuances, foreign tenancy, and unfamiliar professional circles, you discover an unexpected energy in being a complete beginner once again. Every morning walk through unfamiliar streets feels like a quiet triumph.`;
+        parallelEcho = `In the previous timeline, you remained tied to familiar domestic gravity and established routines.`;
+        whatHappened = `You took the leap across borders, embracing foreign customs, fresh credentials, and an entirely new social circle.`;
+        whyItMattered = `Severing familiar safety nets forced an exhilarating re-evaluation of who you are when stripped of domestic expectations.`;
+        whatChanged = `Everyday logistics required conscious attention; your language skills, tolerance for ambiguity, and adaptability multiplied.`;
+        opportunities = 'Global perspective, international network, multilingual fluency, and liberation from home-town scripts.';
+        challenges = 'Visa anxieties, bureaucratic hurdles, distance from childhood relatives, and initial moments of isolation.';
+        category = 'relocation';
+      } else if (index === 1) {
+        title = 'The Transnational Bridge';
+        description = `At age ${age}, the foreign gamble flourishes into a singular cross-cultural practice. Inspired by "${decision.title}", ${name} establishes a distributed collaborative practice bridging continents, publishing groundbreaking work that neither monoculture could have produced alone. Your home is now a gathering node for global thinkers.`;
+        parallelEcho = `Your memory albums contain skylines, festivals, and friendships that only exist because you packed two bags and boarded that flight.`;
+        whatHappened = `Your international presence matured into a permanent transnational bridge, recognized for cross-border expertise.`;
+        whyItMattered = `You bridged two worlds, leveraging your outsider perspective as a rare and defensible competitive advantage.`;
+        whatChanged = `Rootlessness transformed into grounded cosmopolitanism; you move effortlessly between cultures and continents.`;
+        opportunities = 'Dual residency freedom, cross-border business opportunities, and an expansive worldview.';
+        challenges = 'Managing time zones across loved ones and maintaining emotional closeness across oceans.';
+        category = 'discovery';
+      } else {
+        title = 'The Global Citizen\'s Panorama';
+        description = `At age ${age}, seated in a terrace overlooking international waters, ${name} marvels at the cascading universe sparked by the bold relocation choice at age ${branchAge}. A life woven of cultural breadth, fearless adaptability, and unscripted wonder that no single domestic borders could ever have contained.`;
+        parallelEcho = `In Reality A, your life played out within one familiar postal code. Here, the world was your canvas.`;
+        whatHappened = `You reached mature fulfillment with deep roots in multiple countries and a family raised with global sensibilities.`;
+        whyItMattered = `Choosing the unfamiliar over the comfortable at age ${branchAge} gifted you an expansive, boundaryless existence.`;
+        whatChanged = `The concept of 'home' broadened from a single address to a constellation of communities across the planet.`;
+        opportunities = 'Unhindered global mobility, rich multicultural family heritage, and profound existential peace.';
+        challenges = 'Nostalgia for origin roots, balanced by deep gratitude for the courageous departure.';
+        category = 'existential';
+      }
+    } else if (isCreative) {
+      if (index === 0) {
+        title = 'The Dedicated Studio Rhythms';
+        description = `At age ${age}, having committed to "${decision.title}", ${name} organizes life entirely around artistic discipline. Rejecting compromise, you establish a focused daily studio cadence. While financial rewards are initially erratic, the profound joy of working with unfiltered creative sovereignty electrifies your spirits.`;
+        parallelEcho = `In the alternate branch, commercial compromise dictated the output; here, your authentic voice remains pure.`;
+        whatHappened = `You established an uncompromising creative discipline, prioritizing artistic integrity over hasty commercialization.`;
+        whyItMattered = `Choosing creative sovereignty over safe conformity anchored your identity directly in your craft.`;
+        whatChanged = `Superficial consumer habits were shed; your days were shaped by flow states, research, and artisanal practice.`;
+        opportunities = 'Pure artistic freedom, authentic audience connection, and mastery of creative expression.';
+        challenges = 'Financial irregularity, vulnerability to critical reception, and solitary work rhythms.';
+        category = 'creative';
+      } else if (index === 1) {
+        title = 'Signature Voice & Critical Recognition';
+        description = `At age ${age}, your body of work achieves international recognition. The persistence sparked by choosing "${decision.title}" at age ${branchAge} yields a signature collection celebrated for its originality and technical depth. Curators, publishers, and patrons seek your perspective precisely because you never diluted your vision.`;
+        parallelEcho = `A trajectory where creative risk crystallized into enduring cultural resonance.`;
+        whatHappened = `Your dedicated body of work earned prominent exhibitions, awards, and a devoted international collector base.`;
+        whyItMattered = `It proved that artistic integrity, when backed by relentless craftsmanship, creates more durable value than trend-chasing.`;
+        whatChanged = `From chasing commissions to having patrons patiently wait for your next piece; financial stability met creative sovereignty.`;
+        opportunities = 'Institutional retrospectives, monograph publications, and complete creative control over major projects.';
+        challenges = 'Protecting studio solitude against escalating public demands and administrative distractions.';
+        category = 'discovery';
+      } else {
+        title = 'The Master Artisan\'s Archive';
+        description = `At age ${age}, ${name} looks across a lifetime catalog of creative works that will outlive the century. From the quiet decision at age ${branchAge} to pursue this calling, you built not merely a career, but a testament to what human devotion to beauty and truth can construct.`;
+        parallelEcho = `In Reality A, your days were spent in pragmatic tasks; here, you left an immortal imprint upon culture.`;
+        whatHappened = `You organized your comprehensive archive and established a residency foundation for aspiring young creators.`;
+        whyItMattered = `Your life stood as definitive proof that taking the unconventional creative leap can yield profound human fulfillment.`;
+        whatChanged = `Active studio production gave way to archival curation, selective masterclasses, and quiet reflection.`;
+        opportunities = 'Immortality of craft, endowed foundation, and the reverent admiration of the artistic community.';
+        challenges = 'The bittersweet realization of finite human years against the infinite horizons of art.';
         category = 'existential';
       }
     } else {
-      // Abroad or Radical Pivot
+      // General purposeful pivot
       if (index === 0) {
-        title = 'The Foreign Streetlights of Rebirth';
-        description = `At age ${age}, having chosen "${decision.title}", ${name} reconstructs life from zero across an ocean. Navigating language nuances, foreign logistics, and unfamiliar professional circles, you discover an unexpected energy in being a complete beginner once again.`;
-        parallelEcho = `In the previous timeline, you remained tied to familiar domestic gravity.`;
-        category = 'relocation';
-      } else if (index === 1) {
-        title = 'The Transnational Laboratory';
-        description = `At age ${age}, the foreign gamble flourishes into a singular cross-cultural practice. Inspired by "${decision.title}", ${name} establishes a distributed collective bridging multiple continents, publishing groundbreaking work that neither monoculture could have produced alone.`;
-        parallelEcho = `Your memory albums contain skylines and friendships that only exist because you packed two bags and left.`;
+        title = 'The Deliberate Crossroads Pivot';
+        description = `At age ${age}, having enacted "${decision.title}", ${name} takes decisive ownership of this branch. Discarding conventional inertia, you begin building the foundational competencies and relationships required by this path. The clarity of purpose brings immediate vitality.`;
+        parallelEcho = `In the parent timeline, your trajectory was governed by previous momentum.`;
+        whatHappened = `You executed the pivotal shift toward "${decision.title}", aligning your daily routine with your new vision.`;
+        whyItMattered = `Making this active choice demonstrated that destiny is an ongoing dialogue rather than a single fixed outcome.`;
+        whatChanged = `Old routines dissolved; you cultivated new habits and sought mentors experienced in this trajectory.`;
+        opportunities = decision.projectedShift || 'Fresh agency, aligned values, and energized purpose.';
+        challenges = decision.consequences || 'Learning curves and navigating initial friction.';
         category = 'discovery';
+      } else if (index === 1) {
+        title = 'The Compounding Horizon';
+        description = `At age ${age}, the pivot initiated at age ${branchAge} produces undeniable compounding dividends. ${name} has synthesized your prior life experience with your new path, creating a unique vantage point that distinguishes your work and personal life.`;
+        parallelEcho = `A pathway shaped by intentional reinvention and multi-dimensional growth.`;
+        whatHappened = `Your deliberate choices gathered momentum, opening unanticipated doors and deep professional fulfillment.`;
+        whyItMattered = `It confirmed that your mid-course correction was a catalyst for holistic flourishing.`;
+        whatChanged = `Confidence replaced second-guessing; you operate with ease and conviction in this realm.`;
+        opportunities = 'High credibility, deep relational fulfillment, and expanded creative bandwidth.';
+        challenges = 'Balancing abundant opportunities with the discipline to protect core priorities.';
+        category = 'career';
       } else {
-        title = 'The Global Nomad\'s Panorama';
-        description = `At age ${age}, seated in a coastal residence overlooking international waters, ${name} marvels at the cascading universe sparked by the bold decision at age ${branchAge}. A life woven of cultural breadth, fearless adaptability, and unscripted wonder.`;
-        parallelEcho = `In Reality A, your entire life played out within one familiar postal code.`;
+        title = 'The Integrated Life Harvest';
+        description = `At age ${age}, looking back across the expanse of this branch, ${name} experiences profound peace. Choosing "${decision.title}" at age ${branchAge} was the linchpin that transformed potential regret into a life lived with courage, self-respect, and vibrant humanity.`;
+        parallelEcho = `In Reality A, life remained safe and predictable. Here, life was deeply claimed.`;
+        whatHappened = `You celebrated a rich life milestone surrounded by the community and accomplishments forged along this path.`;
+        whyItMattered = `You proved to yourself that you had the courage to author your own story when it mattered most.`;
+        whatChanged = `Every regret was transformed into gratitude for the audacity to choose.`;
+        opportunities = 'Profound peace of mind, unshakeable self-knowledge, and an inspiring life story.';
+        challenges = 'Savoring the present moment as the horizons of the simulation draw to a close.';
         category = 'existential';
       }
     }
@@ -411,6 +529,13 @@ function generateBranchContinuationEvents(params: {
       description,
       originBranchId: newBranchId,
       parallelReflection: parallelEcho,
+      chapterNumber: baseChapterIndex + index,
+      chapterTitle: title,
+      whatHappened,
+      whyItMattered,
+      whatChanged,
+      opportunities,
+      challenges,
     });
   });
 
@@ -479,5 +604,131 @@ export function switchActiveBranch(simulation: SimulationResult, branchId: strin
   return {
     ...simulation,
     activeBranchId: branchId,
+  };
+}
+
+export interface BranchTreeNode {
+  branch: TimelineBranch;
+  depth: number;
+  children: BranchTreeNode[];
+}
+
+/**
+ * Builds a clean hierarchical tree of all branches starting from root branches.
+ */
+export function buildBranchTree(simulation: SimulationResult): BranchTreeNode[] {
+  const allBranches = Object.values(simulation.branches);
+  const rootBranches = allBranches.filter((b) => !b.parentBranchId);
+
+  function buildSubtree(branch: TimelineBranch, depth: number): BranchTreeNode {
+    const children = allBranches
+      .filter((b) => b.parentBranchId === branch.id)
+      .map((child) => buildSubtree(child, depth + 1));
+    return { branch, depth, children };
+  }
+
+  return rootBranches.map((root) => buildSubtree(root, 0));
+}
+
+/**
+ * Compares two alternate branches based on real simulation events and decisions.
+ * Pure narrative comparison with zero fake statistics.
+ */
+export function compareBranches(
+  simulation: SimulationResult,
+  branchId1: string,
+  branchId2: string
+): BranchComparisonData | null {
+  const b1 = simulation.branches[branchId1];
+  const b2 = simulation.branches[branchId2];
+
+  if (!b1 || !b2) return null;
+
+  // Determine divergence age
+  let divergenceAge = simulation.user.currentAge;
+  let divergencePrompt = simulation.user.decisionPrompt;
+
+  if (b1.parentBranchId === b2.id) {
+    divergenceAge = b1.branchCreationAge;
+    divergencePrompt = b1.decisionPrompt || 'The Second Choice';
+  } else if (b2.parentBranchId === b1.id) {
+    divergenceAge = b2.branchCreationAge;
+    divergencePrompt = b2.decisionPrompt || 'The Second Choice';
+  } else if (b1.parentBranchId === b2.parentBranchId && b1.parentBranchId !== null) {
+    divergenceAge = b1.branchCreationAge;
+    divergencePrompt = b1.decisionPrompt || b2.decisionPrompt || 'The Second Choice';
+  } else {
+    // Find shared ancestor
+    const ancestors1 = new Set(b1.ancestorBranchIds);
+    for (let i = b2.ancestorBranchIds.length - 1; i >= 0; i--) {
+      const ancId = b2.ancestorBranchIds[i];
+      if (ancestors1.has(ancId)) {
+        const ancBranch = simulation.branches[ancId];
+        if (ancBranch) {
+          divergenceAge = ancBranch.branchCreationAge;
+          divergencePrompt = ancBranch.decisionPrompt || 'Shared Origin';
+        }
+        break;
+      }
+    }
+  }
+
+  // Collect all unique ages in chronological order
+  const ageSet = new Set<number>();
+  b1.events.forEach((e) => ageSet.add(e.age));
+  b2.events.forEach((e) => ageSet.add(e.age));
+  const sortedAges = Array.from(ageSet).sort((a, b) => a - b);
+
+  const differingMilestones = sortedAges.map((age) => ({
+    age,
+    event1: b1.events.find((e) => e.age === age),
+    event2: b2.events.find((e) => e.age === age),
+  }));
+
+  // Find post-divergence events
+  const postEvents1 = b1.events.filter((e) => e.age > divergenceAge);
+  const postEvents2 = b2.events.filter((e) => e.age > divergenceAge);
+
+  const finalEvent1 = b1.events[b1.events.length - 1];
+  const finalEvent2 = b2.events[b2.events.length - 1];
+
+  const dimensions = [
+    {
+      dimension: 'Core Trajectory & Operating Rhythm',
+      branch1Value: b1.theme || b1.name,
+      branch2Value: b2.theme || b2.name,
+    },
+    {
+      dimension: 'The Pivotal Decision',
+      branch1Value: b1.chosenDecision
+        ? `"${b1.chosenDecision.title}": ${b1.chosenDecision.description}`
+        : `Root alternate leap: "${simulation.user.alternateDirection}"`,
+      branch2Value: b2.chosenDecision
+        ? `"${b2.chosenDecision.title}": ${b2.chosenDecision.description}`
+        : `Root alternate leap: "${simulation.user.alternateDirection}"`,
+    },
+    {
+      dimension: 'Immediate Crucible & Trade-offs',
+      branch1Value: b1.chosenDecision?.consequences
+        ? b1.chosenDecision.consequences
+        : postEvents1[0]?.description || 'Navigating the immediate ripple effects of independent divergence.',
+      branch2Value: b2.chosenDecision?.consequences
+        ? b2.chosenDecision.consequences
+        : postEvents2[0]?.description || 'Navigating the immediate ripple effects of independent divergence.',
+    },
+    {
+      dimension: 'Long-Horizon Synthesis',
+      branch1Value: finalEvent1?.description || 'Reflective peace across an unconventional decade.',
+      branch2Value: finalEvent2?.description || 'Reflective peace across an unconventional decade.',
+    },
+  ];
+
+  return {
+    branch1: b1,
+    branch2: b2,
+    divergenceAge,
+    divergencePrompt,
+    differingMilestones,
+    dimensions,
   };
 }

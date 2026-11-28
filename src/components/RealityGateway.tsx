@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, ArrowRight, ArrowLeft, Check, AlertCircle } from 'lucide-react';
-import { OnboardingData, LifeSituation } from '../engine/types';
+import { X, ArrowRight, ArrowLeft, Check, AlertCircle, Sparkles, BookOpen } from 'lucide-react';
+import { OnboardingData, LifeSituation, StoryTone, StoryDetail, TimeHorizon } from '../engine/types';
 import { loadOnboardingDraft, saveOnboardingDraft, clearOnboardingDraft } from '../utils/storage';
 
 interface RealityGatewayProps {
@@ -10,20 +10,32 @@ interface RealityGatewayProps {
 }
 
 const PRESET_DECISIONS = [
-  'What if I chose a different degree?',
-  'What if I moved to another city?',
-  'What if I started my own business?',
-  'What if I pursued my passion?',
-  'What if I made a different career choice?',
+  'What if I moved to another city or country?',
+  'What if I started my own independent project or business?',
+  'What if I chose a creative or unconventional career path?',
+  'What if I studied something completely different?',
+  'What if I took an intentional sabbatical to travel?',
 ];
 
 const SITUATION_OPTIONS: { id: LifeSituation; label: string; description: string }[] = [
-  { id: 'studying', label: 'Studying', description: 'Academic pursuits or completing degrees' },
-  { id: 'working', label: 'Working', description: 'Employed within an established organization' },
-  { id: 'building_business', label: 'Building a business', description: 'Founding or scaling an independent venture' },
-  { id: 'exploring_opportunities', label: 'Exploring opportunities', description: 'At a transitional crossroads between paths' },
-  { id: 'taking_a_break', label: 'Taking a break', description: 'Intentional sabbatical or personal reset' },
-  { id: 'other', label: 'Other', description: 'A unique or combined life situation' },
+  { id: 'studying', label: 'Studying', description: 'Academic pursuits, university, or completing degrees' },
+  { id: 'working', label: 'Working', description: 'Employed within an organization or professional field' },
+  { id: 'building_business', label: 'Building a business', description: 'Founding, operating, or scaling an independent venture' },
+  { id: 'exploring_opportunities', label: 'Exploring opportunities', description: 'At a transitional crossroads between life chapters' },
+  { id: 'taking_a_break', label: 'Taking a break', description: 'Reflective sabbatical, recovery, or personal reset' },
+  { id: 'other', label: 'Something else', description: 'A unique or combined personal situation' },
+];
+
+const INTEREST_OPTIONS = [
+  'Education',
+  'Career',
+  'Entrepreneurship',
+  'Relationships',
+  'Family',
+  'Travel',
+  'Creativity',
+  'Financial independence',
+  'Personal growth',
 ];
 
 export const RealityGateway: React.FC<RealityGatewayProps> = ({
@@ -31,17 +43,24 @@ export const RealityGateway: React.FC<RealityGatewayProps> = ({
   onClose,
   onSimulationReady,
 }) => {
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(1);
 
   // Form State
   const [displayName, setDisplayName] = useState('');
   const [currentAge, setCurrentAge] = useState<string>('24');
   const [lifeSituation, setLifeSituation] = useState<LifeSituation>('working');
   const [customSituation, setCustomSituation] = useState('');
-  const [selectedPresetDecision, setSelectedPresetDecision] = useState<string>(PRESET_DECISIONS[1]);
+  const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
+  const [customInterests, setCustomInterests] = useState('');
+  const [selectedPresetDecision, setSelectedPresetDecision] = useState<string>(PRESET_DECISIONS[0]);
   const [isCustomDecision, setIsCustomDecision] = useState(false);
   const [customDecisionText, setCustomDecisionText] = useState('');
   const [alternateDirection, setAlternateDirection] = useState('');
+
+  // Story style preferences
+  const [storyTone, setStoryTone] = useState<StoryTone>('balanced');
+  const [storyDetail, setStoryDetail] = useState<StoryDetail>('detailed');
+  const [timeHorizon, setTimeHorizon] = useState<TimeHorizon>('20_years');
 
   // Validation Errors
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -57,6 +76,8 @@ export const RealityGateway: React.FC<RealityGatewayProps> = ({
       if (draft.currentAge) setCurrentAge(String(draft.currentAge));
       if (draft.lifeSituation) setLifeSituation(draft.lifeSituation);
       if (draft.customSituation) setCustomSituation(draft.customSituation);
+      if (draft.interests) setSelectedInterests(draft.interests);
+      if (draft.customInterests) setCustomInterests(draft.customInterests);
       if (draft.decisionPrompt) {
         if (PRESET_DECISIONS.includes(draft.decisionPrompt)) {
           setSelectedPresetDecision(draft.decisionPrompt);
@@ -67,6 +88,9 @@ export const RealityGateway: React.FC<RealityGatewayProps> = ({
         }
       }
       if (draft.alternateDirection) setAlternateDirection(draft.alternateDirection);
+      if (draft.storyTone) setStoryTone(draft.storyTone);
+      if (draft.storyDetail) setStoryDetail(draft.storyDetail);
+      if (draft.timeHorizon) setTimeHorizon(draft.timeHorizon);
     }
   }, []);
 
@@ -79,18 +103,28 @@ export const RealityGateway: React.FC<RealityGatewayProps> = ({
       currentAge: isNaN(ageNum) ? 24 : ageNum,
       lifeSituation,
       customSituation,
+      interests: selectedInterests,
+      customInterests,
       decisionPrompt: activeDecision,
       alternateDirection,
+      storyTone,
+      storyDetail,
+      timeHorizon,
     });
   }, [
     displayName,
     currentAge,
     lifeSituation,
     customSituation,
+    selectedInterests,
+    customInterests,
     selectedPresetDecision,
     isCustomDecision,
     customDecisionText,
     alternateDirection,
+    storyTone,
+    storyDetail,
+    timeHorizon,
   ]);
 
   // Modal accessibility
@@ -98,9 +132,7 @@ export const RealityGateway: React.FC<RealityGatewayProps> = ({
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
+      if (e.key === 'Escape') onClose();
     };
 
     window.addEventListener('keydown', handleKeyDown);
@@ -125,12 +157,18 @@ export const RealityGateway: React.FC<RealityGatewayProps> = ({
     }
   };
 
+  const toggleInterest = (interest: string) => {
+    setSelectedInterests((prev) =>
+      prev.includes(interest) ? prev.filter((i) => i !== interest) : [...prev, interest]
+    );
+  };
+
   const validateStep = (currentStep: number): boolean => {
     const stepErrors: Record<string, string> = {};
 
     if (currentStep === 1) {
       if (!displayName.trim()) {
-        stepErrors.displayName = 'Please provide a display name or preferred moniker.';
+        stepErrors.displayName = 'Please enter a name or moniker.';
       }
       const ageNum = parseInt(currentAge, 10);
       if (isNaN(ageNum) || ageNum < 14 || ageNum > 100) {
@@ -141,13 +179,13 @@ export const RealityGateway: React.FC<RealityGatewayProps> = ({
         stepErrors.lifeSituation = 'Please select your current situation.';
       }
       if (lifeSituation === 'other' && !customSituation.trim()) {
-        stepErrors.customSituation = 'Please briefly describe your current situation.';
-      }
-    } else if (currentStep === 3) {
-      if (isCustomDecision && !customDecisionText.trim()) {
-        stepErrors.decision = 'Please formulate your alternative turning point question.';
+        stepErrors.customSituation = 'Please briefly describe your situation.';
       }
     } else if (currentStep === 4) {
+      if (isCustomDecision && !customDecisionText.trim()) {
+        stepErrors.decision = 'Please formulate the decision you wonder about.';
+      }
+    } else if (currentStep === 5) {
       if (!alternateDirection.trim() || alternateDirection.trim().length < 5) {
         stepErrors.alternateDirection = 'Please describe your alternate path with at least 5 characters.';
       }
@@ -159,180 +197,184 @@ export const RealityGateway: React.FC<RealityGatewayProps> = ({
 
   const handleNextStep = () => {
     if (validateStep(step)) {
-      if (step < 4) {
-        setStep((prev) => (prev + 1) as 1 | 2 | 3 | 4);
+      if (step < 6) {
+        setStep((prev) => (prev + 1) as 1 | 2 | 3 | 4 | 5 | 6);
       } else {
-        handleFinalSubmit();
+        handleComplete();
       }
     }
   };
 
   const handlePrevStep = () => {
-    setErrors({});
     if (step > 1) {
-      setStep((prev) => (prev - 1) as 1 | 2 | 3 | 4);
+      setStep((prev) => (prev - 1) as 1 | 2 | 3 | 4 | 5 | 6);
     }
   };
 
-  const handleFinalSubmit = () => {
+  const handleComplete = () => {
     const ageNum = parseInt(currentAge, 10);
-    const finalDecision = isCustomDecision ? customDecisionText.trim() : selectedPresetDecision;
-    const finalData: OnboardingData = {
-      displayName: displayName.trim(),
+    const activeDecision = isCustomDecision ? customDecisionText : selectedPresetDecision;
+
+    const data: OnboardingData = {
+      displayName: displayName.trim() || 'Traveler',
       currentAge: isNaN(ageNum) ? 24 : ageNum,
       lifeSituation,
       customSituation: lifeSituation === 'other' ? customSituation.trim() : undefined,
-      decisionPrompt: finalDecision,
+      interests: selectedInterests,
+      customInterests: customInterests.trim() || undefined,
+      decisionPrompt: activeDecision.trim(),
       alternateDirection: alternateDirection.trim(),
+      storyTone,
+      storyDetail,
+      timeHorizon,
     };
 
     clearOnboardingDraft();
-    onSimulationReady(finalData);
+    onSimulationReady(data);
   };
 
   return (
     <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#080910]/85 backdrop-blur-md animate-in fade-in duration-200"
       onClick={handleBackdropClick}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-[#080910]/85 backdrop-blur-sm overflow-y-auto animate-in fade-in duration-200"
       role="dialog"
       aria-modal="true"
       aria-labelledby="gateway-title"
     >
       <div
         ref={modalRef}
-        className="relative w-full max-w-2xl my-auto rounded-2xl bg-[#11121C] border border-white/10 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col"
+        className="relative w-full max-w-2xl bg-[#0D0E12] border border-[#303137] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200"
       >
         {/* Modal Header */}
-        <div className="p-6 sm:p-8 pb-4 border-b border-white/5 flex items-start justify-between gap-4 shrink-0">
+        <div className="p-6 sm:p-8 pb-4 border-b border-[#303137] flex items-center justify-between gap-4 bg-[#17181D]/40">
           <div>
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#606075] mb-2">
-              Crossroads Calibration // Step {step} of 4
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-xs font-mono uppercase tracking-wider text-[#D9A66F] font-semibold flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5" />
+                Your Story // Step {step} of 6
+              </span>
             </div>
-            <h2 id="gateway-title" className="font-heading text-xl sm:text-2xl font-bold text-[#F5F3FF]">
-              {step === 1 && 'Establish Coordinates'}
-              {step === 2 && 'Present Reality'}
-              {step === 3 && 'The Crossroads'}
-              {step === 4 && 'The Alternate Horizon'}
+            <h2 id="gateway-title" className="font-heading text-xl sm:text-2xl font-bold text-[#F3F0E9]">
+              {step === 1 && 'About You'}
+              {step === 2 && 'Your Life Today'}
+              {step === 3 && 'What Matters to You'}
+              {step === 4 && 'Your Turning Point'}
+              {step === 5 && 'The Other Choice'}
+              {step === 6 && 'Your Story Style'}
             </h2>
-            <p className="text-xs sm:text-sm text-[#9292A5] mt-1">
-              {step === 1 && 'Enter your name and current age to calibrate the baseline timeline.'}
-              {step === 2 && 'Ground your starting coordinates to shape Reality A.'}
-              {step === 3 && 'Choose a defining crossroads you wish to re-examine.'}
-              {step === 4 && 'Describe the path you chose on the other side.'}
-            </p>
           </div>
 
           <button
             ref={closeButtonRef}
             onClick={onClose}
-            className="p-2 rounded-lg bg-white/5 text-[#9292A5] hover:text-[#F5F3FF] hover:bg-white/10 transition-colors focus:outline-none focus:ring-1 focus:ring-white/20"
-            aria-label="Close onboarding modal"
+            className="p-2 rounded-lg bg-white/5 text-[#AAA9A3] hover:text-[#F3F0E9] hover:bg-white/10 transition-colors focus:outline-none focus:ring-1 focus:ring-white/30 cursor-pointer"
+            aria-label="Close story creator"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Minimal Progress Line */}
-        <div className="px-6 sm:px-8 py-2.5 bg-[#0c0d16] border-b border-white/5 flex items-center justify-between text-xs font-mono text-[#606075] shrink-0">
-          <div className="flex items-center gap-1.5 w-full max-w-xs">
-            {[1, 2, 3, 4].map((i) => (
-              <div
-                key={i}
-                className={`h-0.5 flex-1 rounded-full transition-colors ${
-                  i <= step ? 'bg-[#F5F3FF]' : 'bg-white/10'
-                }`}
-              />
-            ))}
-          </div>
-          <span className="text-[11px] font-mono">Step {step}/4</span>
+        {/* Step Progress Bar */}
+        <div className="w-full bg-[#17181D] h-1 flex">
+          {[1, 2, 3, 4, 5, 6].map((idx) => (
+            <div
+              key={idx}
+              className={`flex-1 h-full transition-all duration-300 ${
+                idx <= step ? 'bg-[#D9A66F]' : 'bg-transparent'
+              }`}
+            />
+          ))}
         </div>
 
-        {/* Scrollable Form Body */}
-        <div className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-6">
-          {/* STEP 1: Name and Age */}
+        {/* Step Content Form */}
+        <div className="p-6 sm:p-8 space-y-6 overflow-y-auto flex-1">
+          {/* STEP 1: ABOUT YOU */}
           {step === 1 && (
             <div className="space-y-6">
-              <div>
-                <label htmlFor="displayName" className="block text-xs font-mono uppercase tracking-wider text-[#F5F3FF] mb-2">
-                  What should the simulation call you?
+              <p className="text-sm text-[#AAA9A3] leading-relaxed">
+                Start with your current coordinates. You may use your real first name or a fictional moniker.
+              </p>
+
+              <div className="space-y-2">
+                <label htmlFor="name-input" className="block text-xs font-mono uppercase tracking-wider text-[#AAA9A3]">
+                  What should we call you?
                 </label>
                 <input
-                  id="displayName"
+                  id="name-input"
                   type="text"
+                  placeholder="e.g., Aarav, Maya, Traveler"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="e.g. Maya, Julian, or Alex"
-                  className="w-full px-4 py-3 rounded-lg bg-[#080910] border border-white/15 text-[#F5F3FF] placeholder-[#606075] focus:outline-none focus:border-white/40 transition-colors text-sm"
-                  autoFocus
+                  className={`w-full px-4 py-3 rounded-xl bg-[#17181D] border text-sm text-[#F3F0E9] placeholder-[#606075] focus:outline-none focus:ring-1 transition-colors ${
+                    errors.displayName ? 'border-red-400 focus:ring-red-400' : 'border-[#303137] focus:border-[#D9A66F] focus:ring-[#D9A66F]'
+                  }`}
                 />
                 {errors.displayName && (
-                  <p className="flex items-center gap-1.5 text-xs text-rose-400 mt-1.5">
+                  <p className="text-xs text-red-400 flex items-center gap-1.5 mt-1 font-mono">
                     <AlertCircle className="w-3.5 h-3.5" />
-                    <span>{errors.displayName}</span>
+                    {errors.displayName}
                   </p>
                 )}
               </div>
 
-              <div>
-                <label htmlFor="currentAge" className="block text-xs font-mono uppercase tracking-wider text-[#F5F3FF] mb-2">
-                  Your Current Age
+              <div className="space-y-2">
+                <label htmlFor="age-input" className="block text-xs font-mono uppercase tracking-wider text-[#AAA9A3]">
+                  How old are you?
                 </label>
                 <input
-                  id="currentAge"
+                  id="age-input"
                   type="number"
                   min="14"
                   max="100"
+                  placeholder="24"
                   value={currentAge}
                   onChange={(e) => setCurrentAge(e.target.value)}
-                  placeholder="24"
-                  className="w-full px-4 py-3 rounded-lg bg-[#080910] border border-white/15 text-[#F5F3FF] placeholder-[#606075] focus:outline-none focus:border-white/40 transition-colors text-sm max-w-xs"
+                  className={`w-full px-4 py-3 rounded-xl bg-[#17181D] border text-sm text-[#F3F0E9] placeholder-[#606075] focus:outline-none focus:ring-1 transition-colors ${
+                    errors.currentAge ? 'border-red-400 focus:ring-red-400' : 'border-[#303137] focus:border-[#D9A66F] focus:ring-[#D9A66F]'
+                  }`}
                 />
-                <span className="text-[11px] text-[#606075] block mt-1.5 font-mono">
-                  Origin anchor point (T=0) for chronological milestones.
-                </span>
                 {errors.currentAge && (
-                  <p className="flex items-center gap-1.5 text-xs text-rose-400 mt-1.5">
+                  <p className="text-xs text-red-400 flex items-center gap-1.5 mt-1 font-mono">
                     <AlertCircle className="w-3.5 h-3.5" />
-                    <span>{errors.currentAge}</span>
+                    {errors.currentAge}
                   </p>
                 )}
+                <span className="text-[11px] text-[#606075] font-mono block">
+                  Your story chapters will unfold outward chronologically from this anchor age.
+                </span>
               </div>
             </div>
           )}
 
-          {/* STEP 2: Current Life Situation */}
+          {/* STEP 2: YOUR LIFE TODAY */}
           {step === 2 && (
             <div className="space-y-4">
-              <label className="block text-xs font-mono uppercase tracking-wider text-[#F5F3FF] mb-1">
-                Where are you currently stationed in life?
-              </label>
+              <p className="text-sm text-[#AAA9A3] leading-relaxed">
+                What best describes your current circumstances right now?
+              </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {SITUATION_OPTIONS.map((option) => {
-                  const isSelected = lifeSituation === option.id;
+                {SITUATION_OPTIONS.map((opt) => {
+                  const isSelected = lifeSituation === opt.id;
                   return (
                     <button
-                      key={option.id}
+                      key={opt.id}
                       type="button"
-                      onClick={() => setLifeSituation(option.id)}
+                      onClick={() => setLifeSituation(opt.id)}
                       className={`p-4 rounded-xl text-left border transition-all cursor-pointer ${
                         isSelected
-                          ? 'bg-[#151624] border-[#77D9F7]'
-                          : 'bg-[#080910] border-white/10 hover:border-white/20'
+                          ? 'border-[#D9A66F] bg-[#17181D] ring-1 ring-[#D9A66F]'
+                          : 'border-[#303137] bg-[#17181D]/40 hover:border-white/20'
                       }`}
                     >
                       <div className="flex items-center justify-between mb-1">
-                        <span className="font-heading font-semibold text-sm text-[#F5F3FF]">
-                          {option.label}
+                        <span className={`text-sm font-heading font-bold ${isSelected ? 'text-[#D9A66F]' : 'text-[#F3F0E9]'}`}>
+                          {opt.label}
                         </span>
-                        {isSelected && (
-                          <div className="w-4 h-4 rounded-full bg-[#77D9F7] flex items-center justify-center text-[#080910]">
-                            <Check className="w-2.5 h-2.5 stroke-[3]" />
-                          </div>
-                        )}
+                        {isSelected && <Check className="w-4 h-4 text-[#D9A66F]" />}
                       </div>
-                      <p className="text-xs text-[#9292A5] leading-relaxed">
-                        {option.description}
+                      <p className="text-xs text-[#AAA9A3] leading-relaxed font-sans">
+                        {opt.description}
                       </p>
                     </button>
                   );
@@ -340,35 +382,78 @@ export const RealityGateway: React.FC<RealityGatewayProps> = ({
               </div>
 
               {lifeSituation === 'other' && (
-                <div className="mt-4 pt-3 border-t border-white/5">
-                  <label htmlFor="customSituation" className="block text-xs font-mono text-[#F5F3FF] mb-2">
-                    Describe your present situation:
+                <div className="pt-2 space-y-2">
+                  <label htmlFor="custom-situation" className="block text-xs font-mono uppercase text-[#AAA9A3]">
+                    Describe your circumstances:
                   </label>
                   <input
-                    id="customSituation"
+                    id="custom-situation"
                     type="text"
                     value={customSituation}
                     onChange={(e) => setCustomSituation(e.target.value)}
-                    placeholder="e.g. Navigating sabbatical while preparing an expedition"
-                    className="w-full px-4 py-3 rounded-lg bg-[#080910] border border-white/15 text-[#F5F3FF] placeholder-[#606075] focus:outline-none focus:border-white/40 text-sm"
+                    placeholder="e.g., Transitioning from medicine to software design"
+                    className="w-full px-4 py-3 rounded-xl bg-[#17181D] border border-[#303137] text-sm text-[#F3F0E9] focus:outline-none focus:border-[#D9A66F]"
                   />
                   {errors.customSituation && (
-                    <p className="flex items-center gap-1.5 text-xs text-rose-400 mt-1.5">
-                      <AlertCircle className="w-3.5 h-3.5" />
-                      <span>{errors.customSituation}</span>
-                    </p>
+                    <p className="text-xs text-red-400 font-mono">{errors.customSituation}</p>
                   )}
                 </div>
               )}
             </div>
           )}
 
-          {/* STEP 3: The Crossroads Decision */}
+          {/* STEP 3: WHAT MATTERS TO YOU? (OPTIONAL / SKIPPABLE) */}
           {step === 3 && (
             <div className="space-y-4">
-              <label className="block text-xs font-mono uppercase tracking-wider text-[#F5F3FF] mb-1">
-                Which decision point do you want to explore differently?
-              </label>
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-[#AAA9A3] leading-relaxed">
+                  Select the themes that matter most in your life right now. (Optional)
+                </p>
+                <span className="text-[11px] font-mono text-[#606075]">Multiple choice</span>
+              </div>
+
+              <div className="flex flex-wrap gap-2.5 pt-2">
+                {INTEREST_OPTIONS.map((interest) => {
+                  const isSelected = selectedInterests.includes(interest);
+                  return (
+                    <button
+                      key={interest}
+                      type="button"
+                      onClick={() => toggleInterest(interest)}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-mono transition-all cursor-pointer ${
+                        isSelected
+                          ? 'bg-[#D9A66F] text-[#0D0E12] font-bold shadow-[0_0_15px_rgba(217,166,111,0.25)]'
+                          : 'bg-[#17181D] text-[#AAA9A3] hover:text-[#F3F0E9] border border-[#303137]'
+                      }`}
+                    >
+                      {interest}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="pt-3 space-y-2">
+                <label htmlFor="custom-interests" className="block text-xs font-mono uppercase text-[#606075]">
+                  Any specific passion or focus? (Optional)
+                </label>
+                <input
+                  id="custom-interests"
+                  type="text"
+                  value={customInterests}
+                  onChange={(e) => setCustomInterests(e.target.value)}
+                  placeholder="e.g., Electronic music production, regenerative agriculture, architecture"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#17181D] border border-[#303137] text-xs font-mono text-[#F3F0E9] focus:outline-none focus:border-[#D9A66F]"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* STEP 4: YOUR TURNING POINT */}
+          {step === 4 && (
+            <div className="space-y-4">
+              <p className="text-sm text-[#AAA9A3] leading-relaxed">
+                Is there a decision you sometimes wonder about? Formulate the question or pick a common scenario.
+              </p>
 
               <div className="space-y-2">
                 {PRESET_DECISIONS.map((preset) => {
@@ -378,148 +463,180 @@ export const RealityGateway: React.FC<RealityGatewayProps> = ({
                       key={preset}
                       type="button"
                       onClick={() => {
-                        setSelectedPresetDecision(preset);
                         setIsCustomDecision(false);
+                        setSelectedPresetDecision(preset);
                       }}
-                      className={`w-full p-3.5 rounded-lg text-left border transition-all flex items-center justify-between cursor-pointer ${
+                      className={`w-full p-3.5 rounded-xl text-left border text-xs font-mono transition-all cursor-pointer flex items-center justify-between ${
                         isSelected
-                          ? 'bg-[#151624] border-[#A78BFA]'
-                          : 'bg-[#080910] border-white/10 hover:border-white/20'
+                          ? 'border-[#D9A66F] bg-[#17181D] text-[#F3F0E9] ring-1 ring-[#D9A66F]'
+                          : 'border-[#303137] bg-[#17181D]/40 text-[#AAA9A3] hover:border-white/20'
                       }`}
                     >
-                      <span className="font-heading text-sm text-[#F5F3FF]">
-                        {preset}
-                      </span>
-                      {isSelected && (
-                        <div className="w-3.5 h-3.5 rounded-full bg-[#A78BFA] flex items-center justify-center text-[#080910] shrink-0 ml-2">
-                          <Check className="w-2 h-2 stroke-[3]" />
-                        </div>
-                      )}
+                      <span>{preset}</span>
+                      {isSelected && <Check className="w-4 h-4 text-[#D9A66F] shrink-0" />}
                     </button>
                   );
                 })}
 
-                {/* Custom Option */}
                 <button
                   type="button"
                   onClick={() => setIsCustomDecision(true)}
-                  className={`w-full p-3.5 rounded-lg text-left border transition-all flex items-center justify-between cursor-pointer ${
+                  className={`w-full p-3.5 rounded-xl text-left border text-xs font-mono transition-all cursor-pointer flex items-center justify-between ${
                     isCustomDecision
-                      ? 'bg-[#151624] border-[#F4B978]'
-                      : 'bg-[#080910] border-white/10 hover:border-white/20'
+                      ? 'border-[#D9A66F] bg-[#17181D] text-[#F3F0E9] ring-1 ring-[#D9A66F]'
+                      : 'border-[#303137] bg-[#17181D]/40 text-[#AAA9A3] hover:border-white/20'
                   }`}
                 >
-                  <span className="font-heading text-sm text-[#F5F3FF]">
-                    Write a custom "What if" question...
-                  </span>
-                  {isCustomDecision && (
-                    <div className="w-3.5 h-3.5 rounded-full bg-[#F4B978] flex items-center justify-center text-[#080910] shrink-0 ml-2">
-                      <Check className="w-2 h-2 stroke-[3]" />
-                    </div>
-                  )}
+                  <span>Formulate my own turning-point question...</span>
+                  {isCustomDecision && <Check className="w-4 h-4 text-[#D9A66F] shrink-0" />}
                 </button>
               </div>
 
               {isCustomDecision && (
-                <div className="mt-3 pt-3 border-t border-white/5">
-                  <label htmlFor="customDecisionText" className="block text-xs font-mono text-[#F5F3FF] mb-2">
-                    Your custom turning point question:
-                  </label>
-                  <input
-                    id="customDecisionText"
-                    type="text"
+                <div className="pt-2 space-y-2">
+                  <textarea
+                    rows={2}
                     value={customDecisionText}
                     onChange={(e) => setCustomDecisionText(e.target.value)}
-                    placeholder="e.g. What if I joined an independent research vessel?"
-                    className="w-full px-4 py-3 rounded-lg bg-[#080910] border border-white/15 text-[#F5F3FF] placeholder-[#606075] focus:outline-none focus:border-[#F4B978] text-sm"
-                    autoFocus
+                    placeholder="e.g., What if I accepted the overseas design role instead of staying in my hometown?"
+                    className="w-full px-4 py-3 rounded-xl bg-[#17181D] border border-[#303137] text-xs font-mono text-[#F3F0E9] focus:outline-none focus:border-[#D9A66F]"
                   />
                   {errors.decision && (
-                    <p className="flex items-center gap-1.5 text-xs text-rose-400 mt-1.5">
-                      <AlertCircle className="w-3.5 h-3.5" />
-                      <span>{errors.decision}</span>
-                    </p>
+                    <p className="text-xs text-red-400 font-mono">{errors.decision}</p>
                   )}
                 </div>
               )}
             </div>
           )}
 
-          {/* STEP 4: The Alternate Vision & Review */}
-          {step === 4 && (
-            <div className="space-y-6">
-              <div>
-                <label htmlFor="alternateDirection" className="block text-xs font-mono uppercase tracking-wider text-[#F5F3FF] mb-2">
-                  Describe what you chose in Reality B:
-                </label>
+          {/* STEP 5: THE OTHER CHOICE */}
+          {step === 5 && (
+            <div className="space-y-4">
+              <p className="text-sm text-[#AAA9A3] leading-relaxed">
+                What would you have chosen differently? Describe the alternative path you want to explore.
+              </p>
+
+              <div className="space-y-2">
                 <textarea
-                  id="alternateDirection"
-                  rows={3}
+                  rows={4}
                   value={alternateDirection}
                   onChange={(e) => setAlternateDirection(e.target.value)}
-                  placeholder="e.g. Moved to Berlin to study sound engineering, worked in an acoustic research lab, and founded an independent studio."
-                  className="w-full px-4 py-3 rounded-lg bg-[#080910] border border-white/15 text-[#F5F3FF] placeholder-[#606075] focus:outline-none focus:border-[#F4B978] text-sm leading-relaxed resize-none"
-                  autoFocus
+                  placeholder="e.g., Left my placement track to co-found a technology studio in Berlin building spatial audio tools."
+                  className="w-full px-4 py-3 rounded-xl bg-[#17181D] border border-[#303137] text-sm text-[#F3F0E9] placeholder-[#606075] focus:outline-none focus:border-[#D9A66F] leading-relaxed"
                 />
-                <span className="text-[11px] text-[#606075] block mt-1.5 font-mono">
-                  Be descriptive: where did you relocate, what craft did you study, or what leap did you make?
-                </span>
                 {errors.alternateDirection && (
-                  <p className="flex items-center gap-1.5 text-xs text-rose-400 mt-1.5">
-                    <AlertCircle className="w-3.5 h-3.5" />
-                    <span>{errors.alternateDirection}</span>
-                  </p>
+                  <p className="text-xs text-red-400 font-mono">{errors.alternateDirection}</p>
                 )}
+                <span className="text-[11px] text-[#606075] font-mono block">
+                  Be as specific as you like. Your story will weave this commitment into distinct chapters.
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* STEP 6: YOUR STORY STYLE */}
+          {step === 6 && (
+            <div className="space-y-6">
+              <p className="text-sm text-[#AAA9A3] leading-relaxed">
+                Choose how your story should feel and unfold over time.
+              </p>
+
+              {/* Tone Selection */}
+              <div className="space-y-2">
+                <label className="block text-xs font-mono uppercase tracking-wider text-[#AAA9A3]">
+                  Story Tone
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {[
+                    { id: 'balanced', label: 'Balanced', desc: 'Nuanced & authentic' },
+                    { id: 'realistic', label: 'Realistic', desc: 'Grounded in trade-offs' },
+                    { id: 'optimistic', label: 'Optimistic', desc: 'Breakthroughs & momentum' },
+                    { id: 'cinematic', label: 'Cinematic', desc: 'Atmospheric & evocative' },
+                  ].map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setStoryTone(t.id as StoryTone)}
+                      className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
+                        storyTone === t.id
+                          ? 'border-[#D9A66F] bg-[#17181D] text-[#D9A66F] ring-1 ring-[#D9A66F]'
+                          : 'border-[#303137] bg-[#17181D]/40 text-[#AAA9A3]'
+                      }`}
+                    >
+                      <div className="text-xs font-bold font-mono">{t.label}</div>
+                      <div className="text-[10px] text-[#606075] mt-0.5">{t.desc}</div>
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              {/* Minimal Review Box */}
-              <div className="p-4 rounded-xl bg-[#0c0d16] border border-white/10 space-y-2 text-xs font-mono">
-                <span className="text-[#606075] uppercase tracking-wider block">
-                  Divergence Coordinates
-                </span>
-                <div className="text-[#F5F3FF]">
-                  {displayName || 'You'} at age {currentAge} // Reality B: {isCustomDecision ? customDecisionText : selectedPresetDecision}
+              {/* Time Horizon Selection */}
+              <div className="space-y-2">
+                <label className="block text-xs font-mono uppercase tracking-wider text-[#AAA9A3]">
+                  Time Horizon
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {[
+                    { id: '5_years', label: '5 Years', desc: 'Immediate ripples' },
+                    { id: '10_years', label: '10 Years', desc: 'Medium-term shift' },
+                    { id: '20_years', label: '20 Years', desc: 'Compounding arc' },
+                    { id: 'lifetime', label: 'Lifetime', desc: 'Panoramic vista' },
+                  ].map((h) => (
+                    <button
+                      key={h.id}
+                      type="button"
+                      onClick={() => setTimeHorizon(h.id as TimeHorizon)}
+                      className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
+                        timeHorizon === h.id
+                          ? 'border-[#D9A66F] bg-[#17181D] text-[#D9A66F] ring-1 ring-[#D9A66F]'
+                          : 'border-[#303137] bg-[#17181D]/40 text-[#AAA9A3]'
+                      }`}
+                    >
+                      <div className="text-xs font-bold font-mono">{h.label}</div>
+                      <div className="text-[10px] text-[#606075] mt-0.5">{h.desc}</div>
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
           )}
         </div>
 
-        {/* Modal Footer */}
-        <div className="p-6 sm:p-8 pt-4 border-t border-white/5 flex items-center justify-between gap-3 bg-[#11121C] shrink-0">
-          {step > 1 ? (
-            <button
-              type="button"
-              onClick={handlePrevStep}
-              className="px-4 py-2.5 rounded-lg text-xs font-mono uppercase tracking-wider text-[#9292A5] hover:text-[#F5F3FF] bg-white/5 hover:bg-white/10 transition-colors flex items-center gap-2 cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2.5 rounded-lg text-xs font-mono uppercase tracking-wider text-[#9292A5] hover:text-[#F5F3FF] bg-white/5 hover:bg-white/10 transition-colors cursor-pointer"
-            >
-              Cancel
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={handleNextStep}
-            className="px-6 py-2.5 rounded-lg text-xs font-mono uppercase tracking-wider text-[#080910] bg-[#F5F3FF] hover:bg-white transition-colors flex items-center gap-2 font-bold cursor-pointer"
-          >
-            {step < 4 ? (
-              <>
-                <span>Continue</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </>
-            ) : (
-              <span>Generate Timelines</span>
+        {/* Modal Footer Controls */}
+        <div className="p-6 sm:p-8 pt-4 pb-5 border-t border-[#303137] bg-[#17181D]/40 flex items-center justify-between gap-4 shrink-0">
+          <div>
+            {step > 1 && (
+              <button
+                type="button"
+                onClick={handlePrevStep}
+                className="px-4 py-2.5 rounded-xl text-xs font-mono uppercase tracking-wider text-[#AAA9A3] hover:text-[#F3F0E9] bg-white/5 hover:bg-white/10 transition-colors flex items-center gap-1.5 cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back</span>
+              </button>
             )}
-          </button>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {step === 3 && (
+              <button
+                type="button"
+                onClick={() => setStep(4)}
+                className="px-3 py-2 rounded-xl text-xs font-mono text-[#606075] hover:text-[#AAA9A3] transition-colors cursor-pointer"
+              >
+                Skip this step
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={handleNextStep}
+              className="px-6 py-2.5 rounded-xl font-mono text-xs font-bold uppercase tracking-wider text-[#0D0E12] bg-[#D9A66F] hover:bg-[#e4b583] active:scale-[0.98] transition-all flex items-center gap-2 cursor-pointer shadow-[0_0_20px_rgba(217,166,111,0.2)]"
+            >
+              <span>{step === 6 ? 'Create my story' : 'Continue'}</span>
+              {step === 6 ? <Sparkles className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
+            </button>
+          </div>
         </div>
       </div>
     </div>

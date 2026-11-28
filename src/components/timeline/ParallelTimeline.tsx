@@ -61,13 +61,13 @@ export const ParallelTimeline: React.FC<ParallelTimelineProps> = ({
   return (
     <div className="w-full">
       {/* Editorial Timeline Column Headers (Desktop) */}
-      <div className="hidden lg:grid grid-cols-12 gap-8 pb-4 mb-2 border-b border-white/10 text-xs font-mono uppercase tracking-wider text-[#9292A5]">
+      <div className="hidden lg:grid grid-cols-12 gap-8 pb-4 mb-2 border-b border-white/10 text-xs font-mono uppercase tracking-wider text-[#AAA9A3]">
         <div className="col-span-5 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#77D9F7]" />
-            <span className="text-[#77D9F7] font-semibold">Reality A // Baseline Continuum</span>
+            <span className="w-2 h-2 rounded-full bg-[#86BBD8]" />
+            <span className="text-[#86BBD8] font-semibold">Your Original Path // Continuity</span>
           </div>
-          <span className="text-[11px] text-[#77D9F7]/70 font-mono">Continuity</span>
+          <span className="text-[11px] text-[#86BBD8]/70 font-mono">Continuity</span>
         </div>
 
         <div className="col-span-2 text-center text-[#606075] font-mono">
@@ -75,16 +75,16 @@ export const ParallelTimeline: React.FC<ParallelTimelineProps> = ({
         </div>
 
         <div className="col-span-5 flex items-center justify-between">
-          <span className="text-[11px] font-mono" style={{ color: `${activeBranchAccentColor || '#F4B978'}b3` }}>
+          <span className="text-[11px] font-mono" style={{ color: `${activeBranchAccentColor || '#D9A66F'}b3` }}>
             Alternate
           </span>
           <div className="flex items-center gap-2">
-            <span className="font-semibold" style={{ color: activeBranchAccentColor || '#F4B978' }}>
-              {activeBranchLabel || 'Reality B // Alternate Orbit'}
+            <span className="font-semibold" style={{ color: activeBranchAccentColor || '#D9A66F' }}>
+              {activeBranchLabel || 'Your Alternate Path'}
             </span>
             <span
               className="w-2 h-2 rounded-full"
-              style={{ backgroundColor: activeBranchAccentColor || '#F4B978' }}
+              style={{ backgroundColor: activeBranchAccentColor || '#D9A66F' }}
             />
           </div>
         </div>
@@ -92,14 +92,14 @@ export const ParallelTimeline: React.FC<ParallelTimelineProps> = ({
 
       {/* Mobile / Tablet Perspective Toggle */}
       <div className="lg:hidden mb-6 flex items-center justify-between gap-3 pb-3 border-b border-white/10">
-        <span className="text-xs font-mono uppercase tracking-wider text-[#9292A5]">
+        <span className="text-xs font-mono uppercase tracking-wider text-[#AAA9A3]">
           Perspective:
         </span>
         <div className="inline-flex rounded-lg bg-[#11121C] border border-white/10 p-0.5 text-xs font-mono">
           <button
             onClick={() => setActiveFilter('both')}
             className={`px-3 py-1 rounded-md transition-colors cursor-pointer ${
-              activeFilter === 'both' ? 'bg-[#1c1d2e] text-[#F5F3FF]' : 'text-[#9292A5]'
+              activeFilter === 'both' ? 'bg-[#1c1d2e] text-[#F3F0E9]' : 'text-[#AAA9A3]'
             }`}
           >
             Parallel
@@ -107,18 +107,18 @@ export const ParallelTimeline: React.FC<ParallelTimelineProps> = ({
           <button
             onClick={() => setActiveFilter('reality-a')}
             className={`px-3 py-1 rounded-md transition-colors cursor-pointer ${
-              activeFilter === 'reality-a' ? 'bg-[#77D9F7]/15 text-[#77D9F7]' : 'text-[#9292A5]'
+              activeFilter === 'reality-a' ? 'bg-[#86BBD8]/15 text-[#86BBD8]' : 'text-[#AAA9A3]'
             }`}
           >
-            Reality A
+            Original
           </button>
           <button
             onClick={() => setActiveFilter('reality-b')}
             className={`px-3 py-1 rounded-md transition-colors cursor-pointer ${
-              activeFilter === 'reality-b' ? 'bg-[#F4B978]/15 text-[#F4B978]' : 'text-[#9292A5]'
+              activeFilter === 'reality-b' ? 'bg-[#D9A66F]/15 text-[#D9A66F]' : 'text-[#AAA9A3]'
             }`}
           >
-            Reality B
+            Alternate
           </button>
         </div>
       </div>
@@ -268,17 +268,17 @@ export const ParallelTimeline: React.FC<ParallelTimelineProps> = ({
                           e.stopPropagation();
                           onOpenSecondChoice(eventB);
                         }}
-                        className="px-2 py-1 rounded bg-[#F4B978]/15 hover:bg-[#F4B978]/25 text-[#F4B978] border border-[#F4B978]/30 font-mono text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-                        title="Make the Second Choice at this crossroads"
+                        className="px-2 py-1 rounded bg-[#D9A66F]/15 hover:bg-[#D9A66F]/25 text-[#D9A66F] border border-[#D9A66F]/30 font-mono text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                        title="Choose what happens next at this crossroads"
                       >
-                        <GitFork className="w-3 h-3 text-[#F4B978]" />
-                        <span>Second Choice</span>
+                        <GitFork className="w-3 h-3 text-[#D9A66F]" />
+                        <span>Choose next</span>
                       </button>
                     ) : (
                       <div />
                     )}
 
-                    <div className="flex items-center justify-start gap-1 text-[11px] font-mono text-[#F4B978]/70 group-hover:text-[#F4B978] transition-colors">
+                    <div className="flex items-center justify-start gap-1 text-[11px] font-mono text-[#D9A66F]/70 group-hover:text-[#D9A66F] transition-colors">
                       <span>Read chronicle</span>
                       <ArrowUpRight className="w-3 h-3" />
                     </div>
@@ -330,26 +330,26 @@ export const ParallelTimeline: React.FC<ParallelTimelineProps> = ({
                       onSelectEvent(eventA);
                     }
                   }}
-                  className={`p-3.5 rounded-lg border-l-2 border-l-[#77D9F7] border-y border-r transition-all cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#77D9F7] ${
+                  className={`p-3.5 rounded-lg border-l-2 border-l-[#86BBD8] border-y border-r transition-all cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#86BBD8] ${
                     isSelectedA
-                      ? 'border-[#77D9F7] bg-[#111726]'
-                      : 'border-white/5 bg-[#11121C]/70 hover:border-[#77D9F7]/40'
+                      ? 'border-[#86BBD8] bg-[#111726]'
+                      : 'border-white/5 bg-[#11121C]/70 hover:border-[#86BBD8]/40'
                   }`}
                 >
                   <div className="flex items-center justify-between text-[11px] font-mono mb-1">
-                    <span className="text-[#77D9F7] font-semibold flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#77D9F7]" />
-                      Reality A
+                    <span className="text-[#86BBD8] font-semibold flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#86BBD8]" />
+                      Your Original Path
                     </span>
-                    <span className="text-[#77D9F7]/70 uppercase">{eventA.category}</span>
+                    <span className="text-[#86BBD8]/70 uppercase">{eventA.category}</span>
                   </div>
-                  <h5 className={`font-heading text-[#F5F3FF] mb-1.5 ${isMajor ? 'text-base font-bold' : 'text-sm font-semibold'}`}>
+                  <h5 className={`font-heading text-[#F3F0E9] mb-1.5 ${isMajor ? 'text-base font-bold' : 'text-sm font-semibold'}`}>
                     {eventA.title}
                   </h5>
-                  <p className="text-[13px] text-[#A5A5B8] leading-[1.6]">
+                  <p className="text-[13px] text-[#AAA9A3] leading-[1.6]">
                     {previewA}
                   </p>
-                  <div className="mt-2.5 pt-2 border-t border-white/5 flex items-center justify-end text-[11px] font-mono text-[#77D9F7]/70">
+                  <div className="mt-2.5 pt-2 border-t border-white/5 flex items-center justify-end text-[11px] font-mono text-[#86BBD8]/70">
                     <span>Read chronicle</span>
                     <ArrowUpRight className="w-3 h-3 ml-1" />
                   </div>
@@ -368,28 +368,28 @@ export const ParallelTimeline: React.FC<ParallelTimelineProps> = ({
                       onSelectEvent(eventB);
                     }
                   }}
-                  className={`p-3.5 rounded-lg border-l-2 border-l-[#F4B978] border-y border-r transition-all cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#F4B978] ${
+                  className={`p-3.5 rounded-lg border-l-2 border-l-[#D9A66F] border-y border-r transition-all cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#D9A66F] ${
                     isSelectedB
-                      ? 'border-[#F4B978] bg-[#1c1813]'
-                      : 'border-white/5 bg-[#11121C]/70 hover:border-[#F4B978]/40'
+                      ? 'border-[#D9A66F] bg-[#1c1813]'
+                      : 'border-white/5 bg-[#11121C]/70 hover:border-[#D9A66F]/40'
                   }`}
                 >
                   <div className="flex items-center justify-between text-[11px] font-mono mb-1">
-                    <span className="text-[#F4B978] font-semibold flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#F4B978]" />
-                      {activeBranchLabel || 'Reality B'}
+                    <span className="text-[#D9A66F] font-semibold flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#D9A66F]" />
+                      {activeBranchLabel || 'Your Alternate Path'}
                     </span>
-                    <span className="text-[#F4B978]/70 uppercase">{eventB.category}</span>
+                    <span className="text-[#D9A66F]/70 uppercase">{eventB.category}</span>
                   </div>
                   {eventB.divergenceContext && (
-                    <div className="mb-2 text-[10px] font-mono text-[#F4B978] bg-[#F4B978]/10 px-2 py-0.5 rounded border border-[#F4B978]/20">
+                    <div className="mb-2 text-[10px] font-mono text-[#D9A66F] bg-[#D9A66F]/10 px-2 py-0.5 rounded border border-[#D9A66F]/20">
                       Branch Divergence Point
                     </div>
                   )}
-                  <h5 className={`font-heading text-[#F5F3FF] mb-1.5 ${isMajor ? 'text-base font-bold' : 'text-sm font-semibold'}`}>
+                  <h5 className={`font-heading text-[#F3F0E9] mb-1.5 ${isMajor ? 'text-base font-bold' : 'text-sm font-semibold'}`}>
                     {eventB.title}
                   </h5>
-                  <p className="text-[13px] text-[#A5A5B8] leading-[1.6]">
+                  <p className="text-[13px] text-[#AAA9A3] leading-[1.6]">
                     {previewB}
                   </p>
                   <div className="mt-2.5 pt-2 border-t border-white/5 flex items-center justify-between text-[11px] font-mono">
@@ -400,15 +400,15 @@ export const ParallelTimeline: React.FC<ParallelTimelineProps> = ({
                           e.stopPropagation();
                           onOpenSecondChoice(eventB);
                         }}
-                        className="px-2 py-0.5 rounded bg-[#F4B978]/15 text-[#F4B978] border border-[#F4B978]/30 font-semibold flex items-center gap-1.5"
+                        className="px-2 py-0.5 rounded bg-[#D9A66F]/15 text-[#D9A66F] border border-[#D9A66F]/30 font-semibold flex items-center gap-1.5"
                       >
                         <GitFork className="w-3 h-3" />
-                        <span>Second Choice</span>
+                        <span>Choose next</span>
                       </button>
                     ) : (
                       <div />
                     )}
-                    <div className="flex items-center text-[#F4B978]/70">
+                    <div className="flex items-center text-[#D9A66F]/70">
                       <span>Read chronicle</span>
                       <ArrowUpRight className="w-3 h-3 ml-1" />
                     </div>

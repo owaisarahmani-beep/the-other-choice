@@ -38,14 +38,14 @@ export const Hero: React.FC<HeroProps> = ({ onStartSimulation, onExploreConcept 
             <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
               <button
                 onClick={onStartSimulation}
-                className="w-full sm:w-auto px-7 py-3.5 rounded-lg text-xs font-mono uppercase tracking-wider font-bold text-[#080910] bg-[#F5F3FF] hover:bg-white active:bg-[#E2E2F0] active:scale-[0.99] transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-white/60 focus:ring-offset-2 focus:ring-offset-[#080910]"
+                className="w-full sm:w-auto px-7 py-3.5 rounded-lg text-xs font-mono uppercase tracking-wider font-bold text-[#0D0E12] bg-[#F3F0E9] hover:bg-white active:bg-[#E2E2F0] active:scale-[0.99] transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-white/60 focus:ring-offset-2 focus:ring-offset-[#080910]"
               >
-                Start Simulation
+                Explore another life
               </button>
 
               <button
                 onClick={onExploreConcept}
-                className="w-full sm:w-auto px-6 py-3.5 rounded-lg text-xs font-mono uppercase tracking-wider text-[#9292A5] hover:text-[#F5F3FF] hover:bg-[#161724] hover:border-white/25 active:bg-[#1a1b2c] active:scale-[0.99] border border-white/10 transition-all flex items-center justify-center gap-2 cursor-pointer focus:outline-none focus:ring-1 focus:ring-white/30"
+                className="w-full sm:w-auto px-6 py-3.5 rounded-lg text-xs font-mono uppercase tracking-wider text-[#AAA9A3] hover:text-[#F3F0E9] hover:bg-[#161724] hover:border-white/25 active:bg-[#1a1b2c] active:scale-[0.99] border border-white/10 transition-all flex items-center justify-center gap-2 cursor-pointer focus:outline-none focus:ring-1 focus:ring-white/30"
               >
                 <span>Explore the concept</span>
                 <ArrowDownRight className="w-3.5 h-3.5" />
@@ -53,14 +53,14 @@ export const Hero: React.FC<HeroProps> = ({ onStartSimulation, onExploreConcept 
             </div>
 
             {/* Quiet Chronological Telemetry */}
-            <div className="mt-8 sm:mt-10 pt-5 border-t border-white/5 flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-6 text-[11px] sm:text-xs text-[#606075] font-mono">
+            <div className="mt-8 sm:mt-10 pt-5 border-t border-white/5 flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-6 text-[11px] sm:text-xs text-[#AAA9A3] font-mono">
               <div className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#77D9F7]" />
-                <span>Reality A: The Known Path</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#86BBD8]" />
+                <span>Your original path</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#F4B978]" />
-                <span>Reality B: The Alternate Path</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#D9A66F]" />
+                <span>Your alternate path</span>
               </div>
             </div>
           </div>

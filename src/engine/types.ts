@@ -60,6 +60,15 @@ export interface LifeEvent {
   branchDecisionPoint?: BranchDecisionPoint; // If this event has a second choice available
   originBranchId?: string;     // Which branch produced this event
   metrics?: Partial<TimelineMetrics>;
+
+  // Story-first chapter enhancements
+  chapterNumber?: number;
+  chapterTitle?: string;
+  whatHappened?: string;
+  whyItMattered?: string;
+  whatChanged?: string;
+  opportunities?: string;
+  challenges?: string;
 }
 
 export interface DecisionOption {
@@ -98,6 +107,10 @@ export interface TimelineBranch {
   createdAt: string;
 }
 
+export type StoryTone = 'realistic' | 'optimistic' | 'balanced' | 'cinematic';
+export type StoryDetail = 'short' | 'detailed' | 'deep';
+export type TimeHorizon = '5_years' | '10_years' | '20_years' | 'lifetime';
+
 export interface OnboardingData {
   displayName: string;
   currentAge: number;
@@ -105,18 +118,57 @@ export interface OnboardingData {
   customSituation?: string;
   decisionPrompt: string;       // e.g. "What if I moved to another city?"
   alternateDirection: string;   // e.g. "Relocated to Berlin to build spatial audio tools"
+  
+  // Step 3: What matters to you (multiple optional selections)
+  interests?: string[];
+  customInterests?: string;
+
+  // Step 6: Story style preferences
+  storyTone?: StoryTone;
+  storyDetail?: StoryDetail;
+  timeHorizon?: TimeHorizon;
+}
+
+export interface PersonalReflection {
+  id: string;
+  branchId: string;
+  branchLabel: string;
+  promptQuestion?: string;
+  content: string;
+  createdAt: string;
 }
 
 export interface SimulationResult {
   id: string;
+  title?: string; // Customizable title for archive display and renaming
+  premise?: string; // High-level fictional story premise
   user: OnboardingData;
   realityA: LifeTimeline;
   realityB: LifeTimeline; // The root alternate Reality B
   branches: Record<string, TimelineBranch>; // Dictionary of all branches by branchId
   activeBranchId: string; // Currently active branch displayed in timeline
+  reflections?: PersonalReflection[]; // User's private personal reflections
   createdAt: string;
+  updatedAt?: string;
   version: string;
   disclaimer: string;
+}
+
+export interface BranchComparisonData {
+  branch1: TimelineBranch;
+  branch2: TimelineBranch;
+  divergenceAge: number;
+  divergencePrompt: string;
+  differingMilestones: {
+    age: number;
+    event1?: LifeEvent;
+    event2?: LifeEvent;
+  }[];
+  dimensions: {
+    dimension: string;
+    branch1Value: string;
+    branch2Value: string;
+  }[];
 }
 
 export interface Simulation {

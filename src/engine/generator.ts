@@ -20,6 +20,7 @@ export const SITUATION_LABELS: Record<LifeSituation, string> = {
 };
 
 export type StoryArchetype = 
+  | 'comfort_zone'
   | 'student_academia' 
   | 'relocation_abroad' 
   | 'entrepreneurship' 
@@ -35,6 +36,30 @@ export function detectStoryArchetype(data: OnboardingData): StoryArchetype {
     data.alternateDirection || '',
     data.customSituation || '',
   ].join(' ').toLowerCase();
+
+  // 0. Comfort Zone / Safe Harbor / Staying Put / Declining Disruption
+  const isComfortIntent = 
+    promptAndDirection.includes('comfort zone') ||
+    promptAndDirection.includes('comfortable zone') ||
+    promptAndDirection.includes('comfort-zone') ||
+    promptAndDirection.includes("don't go anywhere") ||
+    promptAndDirection.includes("didn't go anywhere") ||
+    promptAndDirection.includes("doesn't leave") ||
+    promptAndDirection.includes("don't leave") ||
+    promptAndDirection.includes("didn't leave") ||
+    promptAndDirection.includes("stay safe") ||
+    promptAndDirection.includes("stay home") ||
+    promptAndDirection.includes("stay put") ||
+    promptAndDirection.includes("play it safe") ||
+    promptAndDirection.includes("played it safe") ||
+    promptAndDirection.includes("playing it safe") ||
+    promptAndDirection.includes("no risk") ||
+    promptAndDirection.includes("avoid risk") ||
+    promptAndDirection.includes("familiar surroundings");
+
+  if (isComfortIntent) {
+    return 'comfort_zone';
+  }
 
   // 1. Student / Higher Education vs Industry
   if (
@@ -238,6 +263,8 @@ function buildArchetypeNarrative(ctx: NarrativeContext): {
   themeB: string;
 } {
   switch (ctx.archetype) {
+    case 'comfort_zone':
+      return buildComfortZoneArc(ctx);
     case 'student_academia':
       return buildStudentAcademiaArc(ctx);
     case 'relocation_abroad':
@@ -250,6 +277,256 @@ function buildArchetypeNarrative(ctx: NarrativeContext): {
     default:
       return buildCareerPivotArc(ctx);
   }
+}
+
+// ============================================================================
+// ARCHETYPE 0: COMFORT ZONE / SANCTUARY OF THE FAMILIAR
+// ============================================================================
+function buildComfortZoneArc(ctx: NarrativeContext) {
+  const { name, age, milestoneAges, decisionPrompt, alternateDirection, toneNote } = ctx;
+  const aEvents: LifeEvent[] = [];
+  const bEvents: LifeEvent[] = [];
+
+  // Chapter 1: The Crossroads (Origin)
+  aEvents.push({
+    id: `evt-a-${age}-origin`,
+    title: 'The Ambitious Leap Beyond Safety',
+    age: milestoneAges[0],
+    category: 'career',
+    realityType: 'reality-a',
+    isMajor: true,
+    chapterNumber: 1,
+    chapterTitle: 'The Ambitious Departure',
+    description: `At age ${age}, ${name} confronted "${decisionPrompt}" and pushed beyond familiar safety. You entered demanding environments, took on competitive stakes, and traded predictable calm for relentless personal ambition.${toneNote}`,
+    whatHappened: `You pushed past hesitation and stepped out of your comfort zone, embracing competitive pressure and steep expectations.`,
+    whyItMattered: `Marked the moment you chose personal striving and rapid career acceleration over peaceful familiarity.`,
+    whatChanged: `Your schedule filled with demanding deadlines, competitive performance metrics, and high cognitive load.`,
+    opportunities: `Rapid external recognition, higher income potential, and early professional hardening.`,
+    challenges: `Acute daily stress, loss of leisure time, and exhaustion from constantly proving your worth.`,
+    parallelReflection: `In your alternate path, you declined the frantic race to remain safe, grounded, and protected in your comfort zone.`,
+    metrics: { fulfillment: 72, stability: 70, novelty: 82, connection: 64 },
+  });
+
+  bEvents.push({
+    id: `evt-b-${age}-divergence`,
+    title: 'The Sanctuary of the Familiar',
+    age: milestoneAges[0],
+    category: 'origin',
+    realityType: 'reality-b',
+    isMajor: true,
+    chapterNumber: 1,
+    chapterTitle: 'The Familiar Sanctuary',
+    description: `At age ${age}, ${name} evaluated "${decisionPrompt}", but made a conscious, deliberate choice: "${alternateDirection}". Refusing the exhausting pressure to throw your life into turmoil, you chose to stay right where you felt grounded, secure, and surrounded by familiar comfort.${toneNote}`,
+    whatHappened: `You decided not to leave your comfort zone, prioritizing inner peace, familiar routines, and emotional well-being.`,
+    whyItMattered: `You rejected the societal myth that every life must be a relentless, burnout-inducing climb up the ladder.`,
+    whatChanged: `You protected your mental health and daily calm; your evenings remained your own, free from frantic competition.`,
+    opportunities: `Grounded emotional stability, low daily anxiety, deep local friendships, and time for personal peace.`,
+    challenges: `The quiet, occasional curiosity about what might have happened if you had thrown yourself into the fire.`,
+    parallelReflection: `In your original path, you pushed yourself into high-stakes competition, trading peaceful evenings for corporate velocity.`,
+    metrics: { fulfillment: 78, stability: 95, novelty: 38, connection: 86 },
+  });
+
+  // Chapter 2: The Early Crucible
+  aEvents.push({
+    id: `evt-a-${milestoneAges[1]}-compound`,
+    title: 'The Relentless High-Pressure Cadence',
+    age: milestoneAges[1],
+    category: 'career',
+    realityType: 'reality-a',
+    isMajor: false,
+    chapterNumber: 2,
+    chapterTitle: 'The Competitive Cadence',
+    description: `At age ${milestoneAges[1]}, the decision to leave your comfort zone yields substantial career momentum for ${name}. Yet the relentless pace demands early mornings, late nights, and the constant threat of burnout.${toneNote}`,
+    whatHappened: `You achieved meaningful promotions by out-working peers in a demanding competitive environment.`,
+    whyItMattered: `Proved you could survive outside your comfort zone, but revealed the heavy personal toll of relentless striving.`,
+    whatChanged: `Work eclipsed personal hobbies; your conversations centered around deliverables, KPIs, and corporate strategy.`,
+    opportunities: `Rapid compensation growth, institutional influence, and professional prestige.`,
+    challenges: `Chronic mental fatigue and drifting away from old friends who live at a gentler pace.`,
+    parallelReflection: `In your alternate path, you are enjoying relaxed weekend mornings and peaceful dinners with loved ones.`,
+    metrics: { fulfillment: 74, stability: 76, novelty: 80, connection: 60 },
+  });
+
+  bEvents.push({
+    id: `evt-b-${milestoneAges[1]}-crucible`,
+    title: 'The Gentle Rhythm of Contentment',
+    age: milestoneAges[1],
+    category: 'relationship',
+    realityType: 'reality-b',
+    isMajor: false,
+    chapterNumber: 2,
+    chapterTitle: 'The Gentle Cadence',
+    description: `At age ${milestoneAges[1]}, life settles into a dependable, peaceful cadence for ${name}. While ambitious acquaintances battle anxiety and sleep deprivation, you enjoy deep sleep, local neighborhood rituals, and genuine presence for family and friends.${toneNote}`,
+    whatHappened: `Your daily routine solidified into an island of calm, free from corporate panic and volatile upheaval.`,
+    whyItMattered: `Protected your nervous system and emotional health while others weathered brutal early-career burnout.`,
+    whatChanged: `You decoupled your self-worth from external prestige, finding fulfillment in everyday contentment and quiet joy.`,
+    opportunities: `Uncompromised physical health, deep lifelong relationships, and freedom from performance anxiety.`,
+    challenges: `Witnessing former classmates post glamorous career promotions on social media and fighting subtle FOMO.`,
+    parallelReflection: `In your original path, you are working late at the office, trading health and free time for corporate status.`,
+    metrics: { fulfillment: 80, stability: 96, novelty: 40, connection: 90 },
+  });
+
+  // Chapter 3: The Mid-Course Crossroads
+  aEvents.push({
+    id: `evt-a-${milestoneAges[2]}-prominence`,
+    title: 'Executive Demands & The Golden Handcuffs',
+    age: milestoneAges[2],
+    category: 'career',
+    realityType: 'reality-a',
+    isMajor: true,
+    chapterNumber: 3,
+    chapterTitle: 'The Executive Crucible',
+    description: `At age ${milestoneAges[2]}, ${name} reaches senior status. You command significant authority, but the demands on your calendar leave little room for quiet reflection or spontaneous joy.${toneNote}`,
+    whatHappened: `You achieved the senior title you strived for, but discovered that higher status simply brought heavier burdens.`,
+    whyItMattered: `Brought financial abundance, but locked you into high-overhead commitments that prevent stepping away.`,
+    whatChanged: `Personal autonomy became strictly subordinate to board meetings, client crises, and organizational politics.`,
+    opportunities: `Significant financial compensation, executive perks, and broad commercial impact.`,
+    challenges: `Wistfully reminiscing about the simple, stress-free days before ambition took the wheel.`,
+    parallelReflection: `In your alternate path, you enjoy unburdened evenings in your peaceful haven, answering to no corporate master.`,
+    metrics: { fulfillment: 75, stability: 82, novelty: 75, connection: 62 },
+  });
+
+  bEvents.push({
+    id: `evt-b-${milestoneAges[2]}-deepening`,
+    title: 'The Temptation of the Leap Declined',
+    age: milestoneAges[2],
+    category: 'existential',
+    realityType: 'reality-b',
+    isMajor: true,
+    chapterNumber: 3,
+    chapterTitle: 'The Reaffirmed Sanctuary',
+    description: `At age ${milestoneAges[2]}, an external opportunity attempts to tempt ${name} into a stressful, disruptive role with the promise of prestige. After careful soul-searching, you intentionally choose to protect your peaceful sanctuary and say no.${toneNote}`,
+    whatHappened: `You received an offer to leave your comfort zone, but consciously chose to protect your serenity and health.`,
+    whyItMattered: `Confirmed that staying in your comfort zone was an intentional philosophical commitment, not a lack of capability.`,
+    whatChanged: `You eliminated lingering insecurity about your path; peace of mind became your non-negotiable priority.`,
+    opportunities: `Unbroken emotional equilibrium, time for enriching local hobbies, and deep marital/familial harmony.`,
+    challenges: `Explaining to ambitious peers why you turned down prestige in favor of everyday tranquility.`,
+    parallelReflection: `In your original path, you accepted the grueling promotion and now manage endless high-stakes crises.`,
+    metrics: { fulfillment: 84, stability: 96, novelty: 42, connection: 92 },
+  });
+
+  // Chapter 4: The Settled Anchor
+  aEvents.push({
+    id: `evt-a-${milestoneAges[3]}-shift`,
+    title: 'Corporate Restructuring & Legacy Cost',
+    age: milestoneAges[3],
+    category: 'crisis',
+    realityType: 'reality-a',
+    isMajor: false,
+    chapterNumber: 4,
+    chapterTitle: 'The Strenuous Reorganization',
+    description: `At age ${milestoneAges[3]}, industry turbulence forces ${name} to manage painful corporate restructurings, navigating layoffs and boardroom tension while defending your department's survival.${toneNote}`,
+    whatHappened: `You carried the heavy burden of organizational leadership through volatile economic headwinds.`,
+    whyItMattered: `Tested your diplomatic and crisis-management skills in a ruthless commercial climate.`,
+    whatChanged: `Stress followed you home every evening; sleep became fragmented and health required medical monitoring.`,
+    opportunities: `Proving elite executive resilience under planetary economic pressure.`,
+    challenges: `Chronic stress and mourning the loss of the carefree personal life you once possessed.`,
+    parallelReflection: `In your alternate path, your life is shielded from corporate volatility in an enduring island of calm.`,
+    metrics: { fulfillment: 70, stability: 78, novelty: 65, connection: 66 },
+  });
+
+  bEvents.push({
+    id: `evt-b-${milestoneAges[3]}-reinvention`,
+    title: 'The Unshaken Island of Calm',
+    age: milestoneAges[3],
+    category: 'relationship',
+    realityType: 'reality-b',
+    isMajor: false,
+    chapterNumber: 4,
+    chapterTitle: 'The Unshaken Hearth',
+    description: `At age ${milestoneAges[3]}, while the outside world staggers from economic volatility and burnout epidemics, ${name}'s life remains an unshakeable haven of warmth and comfort. Your home is a peaceful sanctuary for loved ones.${toneNote}`,
+    whatHappened: `A decade of staying in your comfort zone bore fruit in deep security, robust health, and unbroken peace.`,
+    whyItMattered: `You completely avoided the mental and physical toll of burnout that eroded so many of your ambitious peers.`,
+    whatChanged: `Simplicity became your greatest luxury; you mastered the rare human art of being genuinely present in the moment.`,
+    opportunities: `Lifelong friendships that span decades, abundant free time, and an unbroken sense of domestic security.`,
+    challenges: `Occasional gentle daydreams about unvisited foreign lands or unimagined careers.`,
+    parallelReflection: `In your original path, you are working 70-hour weeks navigating corporate restructurings and boardroom politics.`,
+    metrics: { fulfillment: 86, stability: 98, novelty: 44, connection: 94 },
+  });
+
+  // Chapter 5: Synthesis
+  aEvents.push({
+    id: `evt-a-${milestoneAges[4]}-legacy`,
+    title: 'The Proven Summit & Weary Triumph',
+    age: milestoneAges[4],
+    category: 'career',
+    realityType: 'reality-a',
+    isMajor: true,
+    chapterNumber: 5,
+    chapterTitle: 'The Proven Summit',
+    description: `At age ${milestoneAges[4]}, ${name} stands at the pinnacle of your career. You have wealth, authority, and industry acclaim—yet you occasionally wonder if the decades of sacrifice were worth the sleepless nights.${toneNote}`,
+    whatHappened: `You reached the highest levels of professional achievement through unbroken, fierce determination.`,
+    whyItMattered: `Delivered generational material wealth and undisputed professional prestige.`,
+    whatChanged: `Your identity became permanently fused with your professional status and achievements.`,
+    opportunities: `Generational financial assets, public honors, and advisory board directorships.`,
+    challenges: `A quiet exhaustion and realizing that material prestige does not automatically purchase inner serenity.`,
+    parallelReflection: `In your alternate path, you lived a simple, healthy life of unbroken peace and quiet contentment.`,
+    metrics: { fulfillment: 76, stability: 88, novelty: 55, connection: 70 },
+  });
+
+  bEvents.push({
+    id: `evt-b-${milestoneAges[4]}-polymath`,
+    title: 'The Master of Gentle Living',
+    age: milestoneAges[4],
+    category: 'existential',
+    realityType: 'reality-b',
+    isMajor: true,
+    chapterNumber: 5,
+    chapterTitle: 'The Sanctuary Matures',
+    description: `At age ${milestoneAges[4]}, ${name} looks across an adult life free from ulcer-inducing corporate crises or lonely hotel rooms. You have cultivated a beloved, grounded ecosystem where every friend, corner, and ritual is deeply cherished.${toneNote}`,
+    whatHappened: `You perfected the art of contentment, proving that a rich human life does not require conquering the outside world.`,
+    whyItMattered: `You protected your life from unnecessary suffering, living with dignity, kindness, and low stress.`,
+    whatChanged: `All lingering FOMO vanished into deep gratitude for the wisdom of having stayed true to your peace.`,
+    opportunities: `Robust physical vitality, deep roots in your community, and freedom from existential anxiety.`,
+    challenges: `None remaining—contentment and security are their own profound fulfillment.`,
+    parallelReflection: `In your original path, you sacrificed decades to boardroom pressure and high-stakes executive tension.`,
+    metrics: { fulfillment: 90, stability: 98, novelty: 46, connection: 95 },
+  });
+
+  // Chapter 6: The Panoramic Vista
+  aEvents.push({
+    id: `evt-a-${milestoneAges[5]}-vista`,
+    title: 'The Fortress of Striving',
+    age: milestoneAges[5],
+    category: 'existential',
+    realityType: 'reality-a',
+    isMajor: true,
+    chapterNumber: 6,
+    chapterTitle: 'The Striver\'s Panorama',
+    description: `At age ${milestoneAges[5]}, seated in an estate won through decades of relentless ambition, ${name} looks back across a life of intense battles and hard-earned victories. You proved your strength to the world.${toneNote}`,
+    whatHappened: `Celebrated the hard-won harvest of a life spent in the arena of intense competition and ambition.`,
+    whyItMattered: `Built an enduring fortress of financial security and public respect through sheer willpower.`,
+    whatChanged: `An enduring pride in your ability to survive outside any comfort zone and triumph over adversity.`,
+    opportunities: `Philanthropic giving, mentoring ambitious newcomers, and savoring the spoils of hard-won victory.`,
+    challenges: `Reflecting upon the simpler, quieter life that was traded away along the way.`,
+    parallelReflection: `In your alternate path, you enjoyed a lifetime of unbroken tranquility and emotional peace in your comfortable harbor.`,
+    metrics: { fulfillment: 80, stability: 90, novelty: 58, connection: 74 },
+  });
+
+  bEvents.push({
+    id: `evt-b-${milestoneAges[5]}-vista`,
+    title: 'The Tranquil Horizon of Peace',
+    age: milestoneAges[5],
+    category: 'existential',
+    realityType: 'reality-b',
+    isMajor: true,
+    chapterNumber: 6,
+    chapterTitle: 'The Tranquil Horizon',
+    description: `At age ${milestoneAges[5]}, resting in the familiar comfort of your chosen sanctuary, ${name} looks back upon a life blessed with peace, health, and genuine presence. Choosing not to leave your comfort zone was the profound wisdom to cherish what truly matters. You lived with serenity, safety, and an untroubled heart.${toneNote}`,
+    whatHappened: `You celebrated a full life milestone surrounded by lifelong friends, uncompromised health, and deep emotional peace.`,
+    whyItMattered: `You proved that true success is living on your own terms and protecting your happiness, not pleasing society's hustle culture.`,
+    whatChanged: `A deep, luminous serenity that comes from knowing you never allowed the chaotic world to steal your peace.`,
+    opportunities: `A peaceful elder presence, gentle wisdom, and an untroubled conscience free from regret.`,
+    challenges: `None remaining—the celebration of an authentic, gentle life lived in total harmony with oneself.`,
+    parallelReflection: `In your original path, you spent your life running in the corporate marathon, trading tranquility for public accolades.`,
+    metrics: { fulfillment: 94, stability: 99, novelty: 48, connection: 96 },
+  });
+
+  return {
+    realityAEvents: aEvents,
+    realityBEvents: bEvents,
+    themeA: 'High-stakes ambition, competitive striving & external achievement outside the comfort zone',
+    themeB: 'The sanctuary of the familiar, emotional tranquility & peaceful living in the comfort zone',
+  };
 }
 
 // ============================================================================

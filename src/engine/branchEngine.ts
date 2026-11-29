@@ -63,9 +63,54 @@ export function attachDecisionPointsToEvents(events: LifeEvent[], user: Onboardi
  */
 export function generateDecisionPointForEvent(event: LifeEvent, user: OnboardingData): BranchDecisionPoint {
   const promptLower = (user.decisionPrompt + ' ' + user.alternateDirection + ' ' + event.title + ' ' + event.description).toLowerCase();
+  const isComfortZone = 
+    promptLower.includes('comfort zone') || 
+    promptLower.includes('comfortable zone') || 
+    promptLower.includes("don't go") || 
+    promptLower.includes("doesn't leave") || 
+    promptLower.includes("don't leave") || 
+    promptLower.includes('stay safe') || 
+    promptLower.includes('stay home') ||
+    promptLower.includes('sanctuary') ||
+    promptLower.includes('gentle rhythm');
   const isBusinessOrStartup = promptLower.includes('startup') || promptLower.includes('business') || promptLower.includes('company') || promptLower.includes('founder') || promptLower.includes('tech');
   const isRelocation = promptLower.includes('city') || promptLower.includes('move') || promptLower.includes('country') || promptLower.includes('abroad') || promptLower.includes('tokyo') || promptLower.includes('berlin');
   const isCreativeOrPassion = promptLower.includes('passion') || promptLower.includes('art') || promptLower.includes('creative') || promptLower.includes('music') || promptLower.includes('studio');
+
+  if (isComfortZone) {
+    return {
+      eventId: event.id,
+      age: event.age,
+      situationContext: `At age ${event.age}, life in your comfort zone is deeply peaceful and grounded, but a crossroads arrives: an external offer tempts you with prestige and status if you agree to leave your peaceful sanctuary.`,
+      promptQuestion: 'How will you navigate this crossroads?',
+      options: [
+        {
+          id: `opt-${event.id}-protect-peace`,
+          title: 'Protect your peace and sanctuary',
+          category: 'existential',
+          description: 'Politely decline the offer. Reaffirm your commitment to low-stress living, personal relationships, and everyday contentment.',
+          consequences: 'Zero burnout, uninterrupted emotional equilibrium, and complete freedom from corporate politics.',
+          projectedShift: 'Grounded contentment, inner peace, and unhurried living.',
+        },
+        {
+          id: `opt-${event.id}-gentle-craft`,
+          title: 'Cultivate a gentle local craft or hobby',
+          category: 'creative',
+          description: 'Keep your peaceful living arrangements while dedicating quiet evenings to gardening, writing, or artisanal craftsmanship.',
+          consequences: 'Enriches your everyday routine without risking your financial security or peace of mind.',
+          projectedShift: 'Balanced creativity, gentle self-expression, and zero financial vulnerability.',
+        },
+        {
+          id: `opt-${event.id}-venture-out`,
+          title: 'Venture out into the wider world',
+          category: 'discovery',
+          description: 'Decide that having rested in your comfort zone for years, you are now recharged and ready to experience the wild unknown.',
+          consequences: 'Trading serenity for intense ambition and steep learning curves, testing your limits in a larger arena.',
+          projectedShift: 'Bold reinvention, high ambition, and emergent horizons.',
+        },
+      ],
+    };
+  }
 
   if (isBusinessOrStartup) {
     return {
